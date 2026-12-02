@@ -3,6 +3,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 
 from google import genai
 from google.genai import errors, types
@@ -19,6 +20,23 @@ FORECAST_NOTEBOOKS = (
 )
 DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
 LOGGER = logging.getLogger("uvicorn.error")
+
+
+def provider_error_reason(error: errors.APIError) -> str:
+    details = error.details if isinstance(error.details, dict) else {}
+    payload = details.get("error", details)
+    for item in payload.get("details", []):
+        reason = item.get("reason")
+        if isinstance(reason, str) and re.fullmatch(r"[A-Z][A-Z_0-9]{0,79}", reason):
+            return reason
+    message = (error.message or "").casefold()
+    if "api key" in message:
+        return "API_KEY_REJECTED"
+    if "schema" in message or "function_declaration" in message:
+        return "TOOL_SCHEMA_REJECTED"
+    if "function call" in message or "thought signature" in message:
+        return "TOOL_CONVERSATION_REJECTED"
+    return "UNCLASSIFIED"
 
 
 @lru_cache(maxsize=1)
@@ -46,8 +64,8 @@ def answer_with_evidence(question: str, page_context: str = "", previous_turn: s
                     return answer_with_model(client, model, question, page_context, previous_turn)
                 except errors.APIError as error:
                     LOGGER.warning(
-                        "Gemini request failed: model=%s code=%s status=%s",
-                        model, error.code, error.status,
+                        "Gemini request failed: model=%s code=%s status=%s reason=%s",
+                        model, error.code, error.status, provider_error_reason(error),
                     )
                     if error.code not in (404, 429, 500, 502, 503, 504):
                         raise
