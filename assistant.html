@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project guide | NYC Mobility Digital Twin</title>
+  <link rel="stylesheet" href="assistant.css">
+  <script src="assistant-config.js" defer></script>
+  <script src="assistant.js" defer></script>
+</head>
+<body class="assistant-reference">
+  <main>
+    <a href="index.html">← Pickup forecast replay</a>
+    <h1>NYC mobility project guide</h1>
+    <p>Explore the pickup and wait-and-fare forecasts, the subway disruption study, and how the analysis was done.</p>
+
+    <section aria-labelledby="forecast-title">
+      <h2 id="forecast-title">How well did the pickup forecasts work?</h2>
+      <p>On the April–June 2026 held-out data, XGBoost reduced the average absolute miss from 18.00 to 13.11 pickups compared with repeating last week. Busy hours tended to be underpredicted, and airports had the largest misses.</p>
+      <a href="index.html">Explore the forecast replay</a>
+    </section>
+
+    <section aria-labelledby="incident-title">
+      <h2 id="incident-title">Look up a subway incident</h2>
+      <p>See hourly pickup averages and estimates for the taxi zones included in the matching analysis.</p>
+      <form id="incident-form">
+        <label for="incident-id">Incident ID</label>
+        <input id="incident-id" type="number" min="1" step="1" placeholder="201488" required>
+        <button type="submit">Look up</button>
+      </form>
+      <p id="incident-result" role="status"></p>
+      <div id="incident-table" class="table-scroll"></div>
+    </section>
+
+    <section aria-labelledby="study-title">
+      <h2 id="study-title">What did the study find?</h2>
+      <p>During measured weekday daytime subway service loss, the study estimated 18.06 additional completed for-hire vehicle pickups per hour in affected taxi zones relative to comparable zones. The 95% confidence interval was 12.06 to 24.05, based on 163 incidents.</p>
+      <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>
+    </section>
+    <section aria-labelledby="methods-title">
+      <h2 id="methods-title">How the analysis works</h2>
+      <details>
+        <summary>Forecasting and forecast error</summary>
+        <p>XGBoost combines predictions from a sequence of decision trees. The study compares its pickup forecasts with a simple reference: use the pickup count from the same zone and hour one week earlier.</p>
+        <p class="formula">Absolute error = |forecast − actual|<br>MAE = average of the absolute errors<br>RMSE = square root of the average squared error</p>
+        <p>At 10 a.m. in Coney Island on September 1, the one-hour forecast was 90.3 and the recorded count was 107. The absolute miss was 16.7 pickups. RMSE gives large misses more weight.</p>
+        <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/04_production_modeling_refactored_v2.ipynb">Read the forecasting notebook</a>
+      </details>
+      <details>
+        <summary>Why the subway study compares two changes</summary>
+        <p>Pickups can change over the day even when the subway is running. The study measures the change in affected zones and subtracts the change in similar zones at the same hours. The main model also adjusts for normal weekday–hour patterns and weather.</p>
+        <p class="formula">Pickup contrast = (affected during − affected before) − (comparison during − comparison before)</p>
+        <p>In the notebook’s illustrative example, affected-zone pickups increase from 100 to 150 and comparison-zone pickups from 80 to 100. The raw contrast is (150 − 100) − (100 − 80) = 30 pickups per hour.</p>
+        <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
