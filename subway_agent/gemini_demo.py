@@ -1,5 +1,6 @@
 from functools import lru_cache
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -17,6 +18,7 @@ FORECAST_NOTEBOOKS = (
     "notebooks/11_mstl_pickup_forecast_experiment.ipynb",
 )
 DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+LOGGER = logging.getLogger("uvicorn.error")
 
 
 @lru_cache(maxsize=1)
@@ -43,9 +45,16 @@ def answer_with_evidence(question: str, page_context: str = "", previous_turn: s
                 try:
                     return answer_with_model(client, model, question, page_context, previous_turn)
                 except errors.APIError as error:
+                    LOGGER.warning(
+                        "Gemini request failed: model=%s code=%s status=%s",
+                        model, error.code, error.status,
+                    )
                     if error.code not in (404, 429, 500, 502, 503, 504):
                         raise
-    except (errors.APIError, ValueError):
+    except ValueError:
+        LOGGER.warning("Gemini client or request configuration could not be initialized")
+        return {"answer": "Live chat is unavailable right now. You can still explore the replay and project notes.", "charts": []}
+    except errors.APIError:
         return {"answer": "Live chat is unavailable right now. You can still explore the replay and project notes.", "charts": []}
     return {"answer": "The hosted models are busy or unavailable. Please try again later.", "charts": []}
 
