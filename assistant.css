@@ -38,7 +38,14 @@
 
 .project-assistant { position: fixed; right: 1rem; bottom: 1rem; z-index: 30; font: 14px/1.5 Inter, "Segoe UI", sans-serif; color: #193e36; }
 .project-assistant [hidden] { display: none; }
-.project-assistant .assistant-launch { border-radius: 2rem; background: #153f38; border: 0; padding: .7rem 1rem; box-shadow: 0 4px 18px #153f3830; }
+.topbar-right { gap: clamp(.5rem, 1.1vw, 1rem); }
+.guide-header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; padding-bottom: .8rem; border-bottom: 1px solid #c9d8d8; }
+.assistant-launch, .assistant-reference .assistant-launch { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 42px; margin-left: auto; padding: .5rem .9rem; border: 1px solid #153f38; border-radius: .45rem; background: #153f38; color: #fff; font: 650 .875rem/1.2 Inter, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; }
+.assistant-launch:hover, .assistant-reference .assistant-launch:hover { background: #285e4c; }
+.assistant-launch:focus-visible { outline: 3px solid #89ae5c; outline-offset: 3px; }
+.assistant-launch[aria-expanded="true"] { outline: 2px solid #89ae5c; outline-offset: 2px; }
+.topbar:has(.assistant-launch) { height: auto; min-height: 57px; padding-block: .65rem; gap: .6rem 1rem; flex-wrap: wrap; }
+.topbar:has(.assistant-launch) .topbar-right { margin-left: auto; }
 .assistant-panel { width: min(24rem, calc(100vw - 2rem)); max-height: 56dvh; display: flex; flex-direction: column; background: #fff; border: 1px solid #c9d8d8; border-radius: .8rem; box-shadow: 0 8px 28px #153f3830; overflow: hidden; }
 .assistant-expanded .assistant-panel { width: min(31rem, calc(100vw - 2rem)); max-height: 78dvh; }
 .assistant-panel header { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; gap: .8rem; background: #f5f6f0; }
@@ -66,4 +73,9 @@
 @media (max-width: 1249px) {
   body.assistant-open { padding-bottom: 57dvh; }
   .assistant-expanded .assistant-panel { max-height: 56dvh; }
+}
+
+@media (max-width: 620px) {
+  .topbar:has(.assistant-launch) .topbar-right { order: -1; width: 100%; justify-content: flex-end; }
+  .topbar:has(.assistant-launch) .replay-nav { flex-wrap: wrap; }
 }

@@ -44,7 +44,9 @@ function showAnswer(element, text) {
 function renderChart(chart) {
   const figure = chartElement("figure", "answer-chart");
   figure.append(chartElement("figcaption", "", chart.title));
-  figure.append(chartElement("p", "chart-unit", chart.unit));
+  const forecastComparison = chart.rows.some((row) => row.tone === "forecast");
+  const unit = forecastComparison ? "Pickup count for the target hour" : chart.unit;
+  figure.append(chartElement("p", "chart-unit", unit));
   const values = chart.rows.flatMap((row) => [row.value, ...(row.interval || [])]);
   const low = Math.min(0, ...values);
   const high = Math.max(0, ...values);
@@ -74,7 +76,10 @@ function renderChart(chart) {
       bar.style.width = Math.abs(position(row.value) - position(0)) + "%";
       track.append(bar);
     }
-    item.append(chartElement("span", "", row.label), track, chartElement("span", "chart-value", value));
+    const label = forecastComparison
+      ? (row.tone === "forecast" ? "Forecast pickups" : "Actual pickups")
+      : row.label;
+    item.append(chartElement("span", "", label), track, chartElement("span", "chart-value", value));
     figure.append(item);
   }
   if (chart.note) figure.append(chartElement("p", "chart-note", chart.note));
@@ -109,11 +114,17 @@ function currentReplayView() {
 }
 
 function mountAssistant() {
+  const launch = chartElement("button", "assistant-launch", "Ask AI Assistant");
+  launch.type = "button";
+  launch.setAttribute("aria-controls", "assistant-panel");
+  launch.setAttribute("aria-expanded", "false");
+  const header = document.querySelector(".topbar-right, .guide-header");
+  header.append(launch);
+
   const dock = chartElement("div", "project-assistant");
   dock.innerHTML = `
-    <button type="button" class="assistant-launch" aria-controls="assistant-panel" aria-expanded="false">Ask the project</button>
     <aside id="assistant-panel" class="assistant-panel" aria-labelledby="assistant-panel-title" hidden>
-      <header><h2 id="assistant-panel-title">Project assistant</h2><button type="button" data-close>Minimize</button></header>
+      <header><h2 id="assistant-panel-title">Project AI Assistant</h2><button type="button" data-close>Minimize</button></header>
       <div class="assistant-content">
         <p class="assistant-context"></p>
         <form>
@@ -136,7 +147,6 @@ function mountAssistant() {
     </aside>`;
   document.body.append(dock);
 
-  const launch = dock.querySelector(".assistant-launch");
   const panel = dock.querySelector(".assistant-panel");
   const form = panel.querySelector("form");
   const question = panel.querySelector("textarea");
@@ -148,7 +158,6 @@ function mountAssistant() {
 
   function toggle(open) {
     panel.hidden = !open;
-    launch.hidden = open;
     launch.setAttribute("aria-expanded", String(open));
     document.body.classList.toggle("assistant-open", open);
     if (open) {
@@ -161,7 +170,7 @@ function mountAssistant() {
     }
   }
 
-  launch.addEventListener("click", () => toggle(true));
+  launch.addEventListener("click", () => toggle(panel.hidden));
   panel.querySelector("[data-close]").addEventListener("click", () => toggle(false));
   panel.querySelector("[data-done]").addEventListener("click", () => toggle(false));
   panel.querySelector("[data-more]").addEventListener("click", () => {
