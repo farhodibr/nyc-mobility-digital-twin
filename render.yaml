@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: nyc-mobility-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r subway_agent/requirements-web.txt
+    startCommand: uvicorn --app-dir subway_agent web_api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.13"
+      - key: GEMINI_API_KEY
+        sync: false

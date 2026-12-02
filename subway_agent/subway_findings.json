@@ -1,0 +1,43 @@
+{
+  "estimated_additional_pickups_per_hour": 18.056783642475327,
+  "confidence_interval_95": [
+    12.062340292644688,
+    24.051226992305967
+  ],
+  "incidents_analyzed": 163,
+  "source": "notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb",
+  "by_borough": {
+    "Bronx": {
+      "estimated_additional_pickups_per_hour": 12.419550948904305,
+      "confidence_interval_95": [
+        2.8086742372884927,
+        22.030427660520118
+      ],
+      "incidents_analyzed": 21
+    },
+    "Brooklyn": {
+      "estimated_additional_pickups_per_hour": 22.113254814076974,
+      "confidence_interval_95": [
+        11.983616387488524,
+        32.242893240665424
+      ],
+      "incidents_analyzed": 95
+    },
+    "Manhattan": {
+      "estimated_additional_pickups_per_hour": 10.212521053017019,
+      "confidence_interval_95": [
+        -1.1911930386039131,
+        21.61623514463795
+      ],
+      "incidents_analyzed": 50
+    },
+    "Queens": {
+      "estimated_additional_pickups_per_hour": 19.72897660343667,
+      "confidence_interval_95": [
+        7.213863687100149,
+        32.24408951977319
+      ],
+      "incidents_analyzed": 41
+    }
+  }
+}
