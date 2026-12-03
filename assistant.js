@@ -129,7 +129,7 @@ function mountAssistant() {
         <p class="assistant-context"></p>
         <form>
           <label for="assistant-question">Your question</label>
-          <textarea id="assistant-question" rows="2" maxlength="1000" required placeholder="What does this forecast mean?"></textarea>
+          <textarea id="assistant-question" rows="2" maxlength="1000" required placeholder="${document.body.hasAttribute("data-research") ? "Why compare two changes?" : "What does this forecast mean?"}"></textarea>
           <div class="assistant-actions">
             <button type="submit" class="assistant-primary">Ask</button>
             <button type="button" data-explain>Explain this page</button>
@@ -193,6 +193,8 @@ function mountAssistant() {
           ? "Advance the replay clock to reveal recorded pickups as they become available."
           : "The charts and table show the outlook for the selected taxi zone and issue time.",
       ].join("\n\n");
+    } else if (document.body.hasAttribute("data-research")) {
+      answer.textContent = "Start with the change in affected zones. Subtract the change in similar zones at the same hours. Then follow the examples on this page to see why the regression also accounts for typical weekday–hour patterns and weather.";
     } else {
       answer.textContent = "This guide covers forecast performance and the subway study. Expand a method below for a worked example, or enter an incident ID to see its matched results.";
     }

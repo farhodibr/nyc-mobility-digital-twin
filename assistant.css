@@ -23,6 +23,9 @@
 .assistant-reference details { margin: .8rem 0; }
 .assistant-reference summary { cursor: pointer; font-weight: 600; }
 .assistant-reference .formula { background: #edf3f9; padding: .65rem; overflow-wrap: anywhere; }
+.research-page nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.research-page .research-result { background: #edf3f9; border-color: #d4e0ed; }
+.research-page caption { text-align: left; color: #48616a; padding-block: .4rem; }
 .answer-chart { margin: 1rem 0 0; padding: .85rem; border: 1px solid #d4e0ed; border-radius: .5rem; }
 .answer-chart figcaption { font-weight: 650; }
 .answer-chart .chart-unit, .answer-chart .chart-note { font-size: .875rem; color: #48616a; }
