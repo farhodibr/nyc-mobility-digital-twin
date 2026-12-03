@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="subway-research.css?v=2">
   <script src="assistant-config.js" defer></script>
   <script src="assistant.js?v=4" defer></script>
-  <script src="subway-research.js" defer></script>
+  <script src="subway-research.js?v=2" defer></script>
 </head>
 <body class="assistant-reference research-page" data-research>
   <main>
@@ -143,8 +143,9 @@
 
     <section aria-labelledby="incident">
       <h2 id="incident">Return to that morning on the L</h2>
-      <p>For incident 201488, the adjusted pickup contrast was <strong>+165.46 per hour in Bushwick North</strong> and <strong>+5.53 in Ridgewood</strong>. Both are comparisons for specific taxi zones. The same incident can affect travel differently from one place to the next. In the study’s leave-one-incident-out check, the overall estimate stayed between 16.94 and 18.77.</p>
-      <p>The study counts completed pickups. Identifying riders who switched from the subway would require data that links individual trips across modes.</p>
+      <p>During incident 201488, Bushwick North recorded an average of <strong>268.5 completed Uber and Lyft pickups per hour</strong>. Ridgewood averaged <strong>129</strong>. Using similar taxi zones as a comparison, the study estimated <strong>165.46 additional pickups per hour in Bushwick North</strong> and <strong>5.53 in Ridgewood</strong>.</p>
+      <p>That was an unusually large estimate for Bushwick North. To see how much one event mattered, we dropped each incident in turn and recalculated the study average. It stayed between <strong>16.94 and 18.77 additional pickups per hour</strong>.</p>
+      <p>The data combine completed Uber and Lyft pickups. They do not tell us which passengers switched from the subway.</p>
       <div class="research-links">
         <a href="#disruption-explorer">Explore incident 201488</a>
         <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>

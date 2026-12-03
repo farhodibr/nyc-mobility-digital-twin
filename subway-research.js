@@ -53,22 +53,22 @@
       Math.abs(b.adjusted_pickup_contrast_per_hour) - Math.abs(a.adjusted_pickup_contrast_per_hour)
     )[0];
     const routeLabel = routes.length ? ` on ${routes.join(", ")} train service` : "";
-    const summary = `The alert was classified as ${effect}${routeLabel}. We estimated pickup changes in ${zoneCount} matched taxi ${zoneCount === 1 ? "zone" : "zones"}. The largest change by magnitude was ${signed.format(strongest.adjusted_pickup_contrast_per_hour)} pickups per hour in ${zoneName(strongest.taxi_zone_id)}.`;
+    const summary = `The alert was classified as ${effect}${routeLabel}. The study estimated changes in completed Uber and Lyft pickups in ${zoneCount} matched taxi ${zoneCount === 1 ? "zone" : "zones"}. The largest estimated change by magnitude was ${signed.format(strongest.adjusted_pickup_contrast_per_hour)} pickups per hour in ${zoneName(strongest.taxi_zone_id)}.`;
     const zoneResults = results.map((row) => `${zoneName(row.taxi_zone_id)}: observed ${count.format(row.observed_pickups_per_hour)}, adjusted change ${signed.format(row.adjusted_pickup_contrast_per_hour)} pickups/hour.`);
     detail.dataset.assistantContext = [`Selected disruption: ${key}, ${record.local_date}.`, summary, ...zoneResults].join("\n");
     detail.append(
       chartElement("h3", "", `Incident ${eventId} · ${record.local_date}`),
       chartElement("p", "disruption-summary", summary),
       chartElement("p", "", `Alert opened ${dateLabel(record.alert_start)} · Closing update ${dateLabel(record.alert_end)}`),
-      chartElement("h4", "", "Estimated changes in matched taxi zones"),
-      dataTable(["Taxi zone", "Borough", "Observed pickups/hour", "Adjusted change/hour"], results.map((row) => [
+      chartElement("h4", "", "Completed Uber and Lyft pickups by taxi zone"),
+      dataTable(["Taxi zone", "Borough", "Recorded pickups/hour", "Estimated change/hour"], results.map((row) => [
         `${zoneName(row.taxi_zone_id)} (${row.taxi_zone_id})`,
         row.zone_borough,
         count.format(row.observed_pickups_per_hour),
         signed.format(row.adjusted_pickup_contrast_per_hour),
       ])),
       renderChart({
-        title: "Adjusted pickup changes by taxi zone",
+        title: "Estimated change in Uber and Lyft pickups by taxi zone",
         unit: "Additional completed pickups per hour",
         rows: results.map((row) => ({ label: zoneName(row.taxi_zone_id), value: row.adjusted_pickup_contrast_per_hour })),
       }),
@@ -95,7 +95,7 @@
     detail.append(alert);
 
     if (api) {
-      const button = chartElement("button", "", "Explain this incident with AI");
+      const button = chartElement("button", "", "Explain Uber & Lyft results");
       const explanation = chartElement("div", "assistant-answer");
       explanation.setAttribute("role", "status");
       button.type = "button";
@@ -107,7 +107,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              question: `Explain incident ${eventId} (${key}) in two short paragraphs for the Subway Research page. Use the supplied data and the matched incident tool. Lead with where and when service loss was measured, then explain the pickup change with one named zone and one observed-vs-estimated example. Distinguish alert times from measured station loss. Avoid a table for this inline summary.`,
+              question: `Explain incident ${eventId} (${key}) in two short paragraphs for the Subway Research page. Use the supplied data and the matched incident tool. Lead with where and when service loss was measured. For one named zone, distinguish the recorded hourly average of completed Uber and Lyft pickups from the estimated additional or fewer pickups per hour compared with similar zones. Distinguish alert times from measured station loss. Avoid a table for this inline summary.`,
               page_context: [
                 summary,
                 `Alert: ${dateLabel(record.alert_start)} to ${dateLabel(record.alert_end)} (New York time).`,
@@ -158,7 +158,7 @@
         )));
         if (matching.some((incident) => incident.key === preferred)) select.value = preferred;
         select.disabled = matching.length === 0;
-        status.textContent = matching.length ? `${matching.length} matched incidents` : "No incidents matched. Try a date, ID, station, or taxi-zone name.";
+        status.textContent = matching.length ? `${matching.length} matched ${matching.length === 1 ? "incident" : "incidents"}` : "No incidents matched. Try a date, ID, station, or taxi-zone name.";
         showIncident(matching.find((incident) => incident.key === select.value), zoneName);
       }
 
