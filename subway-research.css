@@ -82,8 +82,16 @@
 .research-forest-track::before { left: var(--lower); right: calc(100% - var(--upper)); height: 2px; transform: translateY(-50%); }
 .research-forest-track::after { left: var(--point); width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); }
 
+.disruption-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.disruption-controls label { display: grid; gap: .35rem; font-weight: 650; }
+.disruption-controls input, .disruption-controls select { box-sizing: border-box; min-width: 0; width: 100%; padding: .65rem; border: 1px solid #849c9e; border-radius: .35rem; font: inherit; color: #193e36; background: white; }
+.disruption-summary { padding: .8rem 1rem; border-left: 3px solid #10707b; background: #f0f6f3; }
+.disruption-note { font-size: .9rem; color: #48616a; overflow-wrap: anywhere; }
+#disruption-detail td { white-space: pre-line; }
+#disruption-detail h3 { font-size: 1.35rem; margin-bottom: .4rem; }
+
 @media (max-width: 620px) {
-  .research-hero { grid-template-columns: 1fr; }
+  .research-hero, .disruption-controls { grid-template-columns: 1fr; }
   .research-forest-row { grid-template-columns: minmax(5.5rem, .42fr) minmax(0, 1fr); }
   .research-forest-row > :last-child { grid-column: 2; }
 }

@@ -55,6 +55,13 @@
 .assistant-panel h2 { margin: 0; font-size: 1rem; }
 .assistant-content { overflow: auto; overscroll-behavior: contain; padding: .85rem 1rem; }
 .assistant-context, .assistant-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-answer p, .assistant-answer h3 { margin: .6rem 0; }
+.assistant-answer h3 { font-size: 1rem; }
+.assistant-answer ul { padding-inline-start: 1.25rem; }
+.assistant-table { max-width: 100%; overflow-x: auto; white-space: normal; margin-block: .75rem; }
+.assistant-table table { width: 100%; border-collapse: collapse; font: inherit; }
+.assistant-table th, .assistant-table td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid #d4e0ed; }
+.assistant-table th { background: #edf3f9; }
 .assistant-context { margin-top: 0; color: #48616a; font-size: .85rem; }
 .assistant-panel form { display: grid; gap: .5rem; }
 .project-assistant textarea { box-sizing: border-box; width: 100%; resize: vertical; }

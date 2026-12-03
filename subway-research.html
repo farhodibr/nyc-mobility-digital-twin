@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How the NYC Mobility Digital Twin measured subway service loss and estimated its effect on completed pickups.">
   <title>Subway Research | NYC Mobility Digital Twin</title>
-  <link rel="stylesheet" href="assistant.css?v=3">
-  <link rel="stylesheet" href="subway-research.css">
+  <link rel="stylesheet" href="assistant.css?v=4">
+  <link rel="stylesheet" href="subway-research.css?v=2">
   <script src="assistant-config.js" defer></script>
-  <script src="assistant.js?v=3" defer></script>
+  <script src="assistant.js?v=4" defer></script>
+  <script src="subway-research.js" defer></script>
 </head>
 <body class="assistant-reference research-page" data-research>
   <main>
@@ -30,7 +31,7 @@
       </div>
     </div>
     <nav class="research-jump" aria-label="On this page">
-      <a href="#measured">From alerts to exposure</a><a href="#did">Worked calculation</a><a href="#regression">Regression</a><a href="#results">Results and checks</a>
+      <a href="#measured">From alerts to exposure</a><a href="#did">Worked calculation</a><a href="#regression">Regression</a><a href="#results">Results and checks</a><a href="#disruption-explorer">Explore disruptions</a>
     </nav>
 
     <section aria-labelledby="measured">
@@ -145,9 +146,21 @@
       <p>For incident 201488, the adjusted pickup contrast was <strong>+165.46 per hour in Bushwick North</strong> and <strong>+5.53 in Ridgewood</strong>. Both are comparisons for specific taxi zones. The same incident can affect travel differently from one place to the next. In the study’s leave-one-incident-out check, the overall estimate stayed between 16.94 and 18.77.</p>
       <p>The study counts completed pickups. Identifying riders who switched from the subway would require data that links individual trips across modes.</p>
       <div class="research-links">
-        <a href="assistant.html#incident-title">Look up incident 201488 in the project guide</a>
+        <a href="#disruption-explorer">Explore incident 201488</a>
         <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>
       </div>
+    </section>
+
+    <section id="disruption-explorer" aria-labelledby="disruption-title">
+      <h2 id="disruption-title">Explore a subway disruption</h2>
+      <p>Search the 163 incidents with matched pickup estimates by incident ID, date, station, or taxi zone. Times are shown in New York time.</p>
+      <div class="disruption-controls">
+        <label for="disruption-search">Find an incident <input id="disruption-search" type="search" placeholder="Example: 201488 or Jefferson St" disabled></label>
+        <label for="disruption-select">Choose a result <select id="disruption-select" disabled></select></label>
+      </div>
+      <p id="disruption-status" role="status">Loading the matched incidents…</p>
+      <div id="disruption-detail"></div>
+      <noscript>The incident explorer requires JavaScript.</noscript>
     </section>
   </main>
 </body>

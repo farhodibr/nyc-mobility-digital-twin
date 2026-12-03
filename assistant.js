@@ -34,11 +34,61 @@ function chartElement(tag, className, text) {
   return element;
 }
 
+function answerInline(element, text) {
+  const tokens = text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g);
+  for (const [index, token] of tokens.entries()) {
+    if (index % 2 === 0) element.append(document.createTextNode(token));
+    else if (token.startsWith("**")) element.append(chartElement("strong", "", token.slice(2, -2)));
+    else element.append(chartElement("code", "", token.slice(1, -1)));
+  }
+  return element;
+}
+
 function showAnswer(element, text) {
-  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
-  element.replaceChildren(...parts.map((part, index) =>
-    index % 2 ? chartElement("strong", "", part.slice(2, -2)) : document.createTextNode(part)
-  ));
+  const lines = text.trim().split(/\r?\n/);
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replaceAll("\\|", "|"));
+  element.replaceChildren();
+
+  for (let index = 0; index < lines.length;) {
+    const line = lines[index].trim();
+    const divider = lines[index + 1] || "";
+    if (line.includes("|") && divider.includes("|") && cells(divider).every((cell) => /^:?-+:?$/.test(cell))) {
+      const wrapper = chartElement("div", "assistant-table");
+      const table = document.createElement("table");
+      const header = table.createTHead().insertRow();
+      const headings = cells(line);
+      for (const title of headings) {
+        const cell = answerInline(document.createElement("th"), title);
+        cell.scope = "col";
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      index += 2;
+      while (index < lines.length && lines[index].includes("|")) {
+        const values = cells(lines[index]);
+        const row = body.insertRow();
+        headings.forEach((_, column) => answerInline(row.insertCell(), values[column] || ""));
+        index += 1;
+      }
+      wrapper.append(table);
+      element.append(wrapper);
+      continue;
+    }
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    const bullet = line.match(/^[-*]\s+(.+)$/);
+    if (bullet) {
+      const list = document.createElement("ul");
+      while (index < lines.length && /^[-*]\s+/.test(lines[index].trim())) {
+        list.append(answerInline(document.createElement("li"), lines[index].trim().replace(/^[-*]\s+/, "")));
+        index += 1;
+      }
+      element.append(list);
+      continue;
+    }
+    if (line) element.append(answerInline(document.createElement(heading ? "h3" : "p"), heading ? heading[1] : line));
+    index += 1;
+  }
 }
 
 function renderChart(chart) {
@@ -108,6 +158,7 @@ function currentReplayView() {
     date && hour && `Forecast issue time: ${date} ${hour.padStart(2, "0")}:00 New York time`,
     text("clock-display") && `Replay clock: ${text("clock-display")}`,
     text("forecast-legend-note") && `Displayed forecast: ${text("forecast-legend-note")}`,
+    document.getElementById("disruption-detail")?.dataset.assistantContext,
     columns.length && columns.join(" | "),
     ...rows,
   ].filter(Boolean).join("\n").slice(0, 3000);
@@ -135,7 +186,7 @@ function mountAssistant() {
             <button type="button" data-explain>Explain this page</button>
           </div>
         </form>
-        <p class="assistant-answer" role="status"></p>
+        <div class="assistant-answer" role="status"></div>
         <div class="assistant-charts"></div>
         <div class="assistant-followup" hidden>
           <p>Any other questions?</p>
@@ -154,6 +205,7 @@ function mountAssistant() {
   const answer = panel.querySelector(".assistant-answer");
   const charts = panel.querySelector(".assistant-charts");
   const followup = panel.querySelector(".assistant-followup");
+  const submit = form.querySelector('[type="submit"]');
   let previousTurn = "";
 
   function toggle(open) {
@@ -180,6 +232,11 @@ function mountAssistant() {
   panel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") toggle(false);
   });
+  question.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!submit.disabled && question.value.trim()) form.requestSubmit(submit);
+  });
 
   const explain = panel.querySelector("[data-explain]");
   explain.addEventListener("click", () => {
@@ -204,7 +261,7 @@ function mountAssistant() {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const value = question.value.trim();
-    if (!value) return;
+    if (!value || submit.disabled) return;
     document.body.classList.add("assistant-expanded");
     const pageContext = currentReplayView();
     context.textContent = pageContext.split("\n").slice(0, 3).join("\n");
@@ -215,7 +272,6 @@ function mountAssistant() {
       followup.hidden = false;
       return;
     }
-    const submit = form.querySelector('[type="submit"]');
     submit.disabled = explain.disabled = true;
     answer.textContent = "Looking up your question. The service may take a moment to wake up.";
     try {
