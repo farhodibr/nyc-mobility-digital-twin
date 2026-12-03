@@ -6,6 +6,7 @@
   <meta name="description" content="How the NYC Mobility Digital Twin measured subway service loss and estimated its effect on completed pickups.">
   <title>Subway Research | NYC Mobility Digital Twin</title>
   <link rel="stylesheet" href="assistant.css?v=3">
+  <link rel="stylesheet" href="subway-research.css">
   <script src="assistant-config.js" defer></script>
   <script src="assistant.js?v=3" defer></script>
 </head>
@@ -15,61 +16,138 @@
       <nav aria-label="Project pages"><a href="index.html">Pickup Forecast</a><a href="wait-fare.html">Wait &amp; Fare</a><a href="overview.html">12-hour Overview</a><a href="assistant.html">Project guide</a></nav>
     </header>
 
-    <h1>Subway disruptions and ride pickups</h1>
-    <p>When subway service dropped, how did completed Uber and Lyft pickups change in nearby taxi zones?</p>
-    <section class="research-result" aria-labelledby="finding">
-      <h2 id="finding">18.06 additional pickups per hour</h2>
-      <p>Estimated change during measured weekday daytime service loss in the matched sample.</p>
-      <p><strong>95% confidence interval</strong> 12.06 to 24.05 &nbsp; <strong>Study sample</strong> 368 episode–zone pairs across 163 incidents</p>
-      <p>We counted completed pickups near affected stations. The trip data do not identify riders who switched from the subway.</p>
-    </section>
+    <div class="research-hero">
+      <div>
+        <h1>When the L train stopped serving stations, what happened to ride pickups?</h1>
+        <p>On May 20, 2025, an alert reported a break in westbound L service between Myrtle–Wyckoff and Bedford Avenue. During the measured disruption hours, Bushwick North averaged 268.5 completed Uber and Lyft pickups per hour. How much of that activity was unusual for that place and time?</p>
+        <p>Across 163 matched incidents, we estimated <strong>18.06 additional completed pickups per hour</strong> during selected weekday daytime service-loss windows.</p>
+      </div>
+      <div class="research-finding">
+        <span>Estimated increase</span>
+        <strong>+18.06</strong>
+        <span>completed pickups per hour</span>
+        <dl><dt>95% confidence interval</dt><dd>12.06 to 24.05</dd><dt>Matched sample</dt><dd>368 episode–zone pairs</dd></dl>
+      </div>
+    </div>
+    <nav class="research-jump" aria-label="On this page">
+      <a href="#measured">From alerts to exposure</a><a href="#did">Worked calculation</a><a href="#regression">Regression</a><a href="#results">Results and checks</a>
+    </nav>
 
     <section aria-labelledby="measured">
-      <h2 id="measured">How we measured service loss</h2>
-      <p>Subway alerts identified incidents. Reconstructed train records showed which routes, directions, and stations had fewer trains than usual. We mapped stations to taxi zones and kept eligible weekday hours with at least 45 minutes of loss from one qualifying spell that contained a full clock hour.</p>
-      <p>For each affected zone, we matched up to three zones in the same borough with similar pickup patterns over the previous eight weeks. Comparison zones needed usable data and no recorded exposure in the event window. We used three complete hours before the earlier of the alert and the zone’s measured exposure as the baseline.</p>
+      <h2 id="measured">Find where service was lost</h2>
+      <p>The alert told us which incident to investigate. Reconstructed train records helped identify where service fell below its usual level. We classified loss by route, direction, and station in 15-minute bins. A route could lose service while another line still served the station. We mapped the stations to taxi zones to connect the service records with pickups.</p>
+      <p>For the causal analysis, we kept spells of at least four consecutive loss bins that included a full clock hour. A clock hour qualified with at least 45 minutes of overlap with that spell. A 10:15 a.m.–12:15 p.m. spell therefore contributes the 10 and 11 a.m. hours, subject to the other eligibility rules.</p>
+      <details>
+        <summary>How we chose baseline hours and comparison zones</summary>
+        <p>The baseline was the three complete hours before the earlier of the first alert or first measured exposure in the affected zone. We compared the affected zone with up to three zones in the same borough. We ranked eligible candidates by similarity in hourly pickups over the preceding eight weeks and required clean coverage through the event window. Zones sharing a station complex, zones with recorded exposure, and hours with uncertain service data were excluded from the comparison when applicable.</p>
+        <p>Historical matching retained 370 of 679 candidate episode–zone pairs. Two more lacked a historical weekday–hour combination needed for adjustment, leaving 368 pairs for the main regression.</p>
+      </details>
     </section>
 
     <section aria-labelledby="did">
-      <h2 id="did">First, calculate the difference in differences</h2>
-      <p>Pickups can increase in many zones as the day gets busier. We calculate how much pickups changed in the affected zone, then subtract the change in similar zones at the same hours.</p>
+      <h2 id="did">Subtract the increase we would expect anyway</h2>
+      <p>Imagine pickups rise by 50 in the affected zone. Nearby comparison zones might also get busier at the same time. If they rise by 20, the affected zone’s extra change is 30. That subtraction is the idea behind <strong>difference-in-differences</strong>.</p>
       <div class="table-scroll">
         <table>
-          <caption>Illustrative example, pickups per hour</caption>
+          <caption>Illustrative example in pickups per hour</caption>
           <thead><tr><th scope="col">Zone</th><th scope="col">Before</th><th scope="col">During</th><th scope="col">Change</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Affected zone</th><td>100</td><td>150</td><td>+50</td></tr>
+            <tr><th scope="row">Affected zone</th><td>100</td><td>150</td><td class="research-change">+50</td></tr>
             <tr><th scope="row">Comparison average</th><td>80</td><td>100</td><td>+20</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="formula">Difference in differences = (150 − 100) − (100 − 80) = <strong>30 pickups per hour</strong></p>
-      <p>In the actual matched data, affected zones gained <strong>45.35</strong> pickups per hour and their comparisons gained <strong>28.02</strong>. The raw estimate was <strong>17.33</strong>. The final estimate below uses the adjusted model and its eligible sample.</p>
+      <figure class="research-equation">
+        <figcaption>Raw difference-in-differences</figcaption>
+        <div class="equation-text" aria-label="Change in the affected zone minus change in the comparison zones">
+          <span>(150 − 100)</span><span>−</span><span>(100 − 80)</span><span>=</span><strong>30</strong>
+        </div>
+        <p>Change in the affected zone − change in the comparison zones</p>
+      </figure>
+      <p>In the actual matched data, affected zones gained <strong>45.35</strong> pickups per hour and comparisons gained <strong>28.02</strong>. The raw difference was <strong>17.33</strong> pickups per hour.</p>
     </section>
 
     <section aria-labelledby="regression">
-      <h2 id="regression">Then account for weekday, hour, and weather</h2>
-      <p><strong>Remove the usual weekday–hour gap.</strong> Even similar zones can have different daily patterns. For each affected zone and its comparisons, we used their clean eight-week history to estimate the usual pickup gap for the same weekday and hour. We subtracted that usual gap from every observed gap in the event window.</p>
-      <p class="formula">Adjusted gap = (affected pickups − average comparison pickups) − usual weekday–hour gap</p>
-      <p><strong>Example.</strong> Suppose the observed gap rises from 20 before the event to 50 during it. If the usual gap rises from 15 to 25 over the same hours, the adjusted change is <strong>(50 − 25) − (20 − 15) = 20</strong>. This is an illustrative calculation.</p>
-
-      <p><strong>Fit a weighted linear regression.</strong> We give each episode–zone pair its own baseline and fit a common during-disruption coefficient. Rain, snow, wind, and temperature enter as linear terms. The affected zone’s weather and the average weather across its comparison zones get separate coefficients. We fit those weather coefficients across the matched event windows.</p>
-      <p class="formula">Adjusted gap = pair baseline + β × during disruption + weather terms + unexplained variation</p>
-      <p><strong>How to read β.</strong> The during-disruption indicator is 0 before service loss and 1 during it. The fitted coefficient <strong>β = 18.06</strong> is the estimated average extra pickups per hour after these adjustments. Each pair receives equal weight in the before and during portions. We cluster uncertainty by incident because zones affected by the same incident can move together.</p>
-      <p>Without the weather terms, the weekday–hour-adjusted estimate was <strong>18.40</strong>. Including weather moved it to <strong>18.06</strong>.</p>
-
+      <h2 id="regression">Account for the clock and the weather</h2>
+      <p>Matching still leaves a problem. Affected zones can usually pull ahead of their comparisons at noon even when subway service is normal. We used their clean eight-week history to estimate each pair’s usual pickup gap for the same weekday and hour.</p>
+      <figure class="research-equation">
+        <figcaption>1. Subtract the usual gap</figcaption>
+        <div class="equation-text" aria-label="Adjusted gap equals affected pickups minus average comparison pickups minus the usual weekday and hour gap">
+          <strong>Adjusted gap</strong><span>=</span><span>(affected − comparison pickups)</span><span>−</span><span>usual weekday–hour gap</span>
+        </div>
+        <p>In the same example, the observed gap grows from 20 to 50. If its usual gap grows from 15 to 25, the adjusted change is <strong>(50 − 25) − (20 − 15) = 20</strong>.</p>
+      </figure>
+      <p>Weather can still change the gap. We fit a weighted linear regression with a baseline for each affected zone and its matched comparisons. The model estimates separate coefficients for rain, snow, wind, and temperature in the affected zone and in the average of its comparison zones.</p>
+      <figure class="research-equation">
+        <figcaption>2. Fit the weighted regression</figcaption>
+        <div class="equation-text">
+          <math display="block" aria-label="A sub i t equals alpha sub i plus beta times D sub i t plus W sub i t transpose gamma plus epsilon sub i t">
+            <mrow><msub><mi>A</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>α</mi><mi>i</mi></msub><mo>+</mo><mi>β</mi><msub><mi>D</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>+</mo><msubsup><mi>W</mi><mrow><mi>i</mi><mi>t</mi></mrow><mi>⊤</mi></msubsup><mi>γ</mi><mo>+</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub></mrow>
+          </math>
+        </div>
+        <dl class="equation-key">
+          <dt>A<sub>it</sub></dt><dd>Adjusted pickup gap for episode–zone pair <i>i</i> at hour <i>t</i></dd>
+          <dt>α<sub>i</sub></dt><dd>Baseline unique to each pair</dd>
+          <dt>D<sub>it</sub></dt><dd>0 for a baseline hour and 1 for an eligible disruption hour</dd>
+          <dt>W<sub>it</sub><sup>⊤</sup>γ</dt><dd>Fitted weather adjustment for the affected and comparison zones</dd>
+          <dt>ε<sub>it</sub></dt><dd>Variation the model leaves unexplained</dd>
+        </dl>
+        <p><strong>β is the answer.</strong> It measures the estimated change in the adjusted gap during disruption hours after accounting for weather. We estimate it at <strong>18.06 pickups per hour</strong>.</p>
+      </figure>
+      <details>
+        <summary>Why weight the regression and cluster by incident?</summary>
+        <p>Each pair gets one unit of weight before and one during. Each hour’s weight is 1 divided by the number of hours in its pair and period. For example, three baseline hours get one-third each and two disruption hours get one-half each. This gives longer disruptions the same total weight per pair. An incident affecting several zones can still contribute multiple pairs.</p>
+        <p>Pickup changes across zones hit by the same disruption can be related. We cluster the uncertainty by incident to allow for that dependence.</p>
+      </details>
       <details>
         <summary>Where did holidays, sports, and concerts enter?</summary>
-        <p>Official holidays were excluded by the study’s treatment rules. Weekday and hour were handled through the historical gap adjustment. Unofficial holiday, sports, and concert indicators were used in a separate check based on each affected zone’s own history, alongside weather. That check estimated <strong>14.81 additional pickups per hour</strong> with a 95% interval of <strong>7.94 to 21.68</strong>.</p>
+        <p>Official holidays were excluded from eligible treatment hours. The main regression used the historical weekday–hour adjustment and four weather variables. In a separate sensitivity check, each affected zone’s own history provided the comparison, with weather plus unofficial holiday, sports, and concert indicators. That estimate was 14.81 pickups per hour (95% CI 7.94–21.68).</p>
       </details>
     </section>
 
-    <section aria-labelledby="confidence">
-      <h2 id="confidence">How much weight should we put on the result?</h2>
-      <p>The interpretation depends on affected and comparison zones having similar changes around the incident after adjustment, if service loss had not occurred. We looked for divergence before the event, ran the comparison on other clean dates, and checked whether excluding nearby comparison zones changed the result. These checks support the main finding, while unmeasured local events and spillovers can still influence it.</p>
-      <p>Brooklyn and Queens showed increases in both the matched-zone and same-zone analyses. Manhattan’s interval included zero.</p>
-      <p><a href="assistant.html#incident-title">Explore a real incident and its estimated pickup changes</a></p>
-      <p><a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a></p>
+    <section aria-labelledby="results">
+      <h2 id="results">What held up when we changed the comparison?</h2>
+      <div class="table-scroll">
+        <table>
+          <caption>Estimated pickups per hour across the main specifications</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Estimate</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Raw matched difference-in-differences</th><td>17.33</td></tr>
+            <tr><th scope="row">After weekday–hour adjustment</th><td>18.40</td></tr>
+            <tr class="research-primary"><th scope="row">After weekday–hour and weather adjustments</th><td>18.06</td></tr>
+            <tr><th scope="row">Separate check using the affected zone’s history</th><td>14.81</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These models share data, and some use slightly different samples. The estimates show how the result changes with the design.</p>
+      <figure class="research-forest">
+        <figcaption>Estimated additional pickups per hour by borough</figcaption>
+        <p>Dots show estimates. Lines show 95% confidence intervals. The dashed marker shows zero.</p>
+        <div class="research-forest-row"><strong>Brooklyn</strong><span class="research-forest-track" aria-hidden="true" style="--lower:42.45%;--point:67.775%;--upper:93.1%"></span><span>22.11 [11.98, 32.24]</span></div>
+        <div class="research-forest-row"><strong>Queens</strong><span class="research-forest-track" aria-hidden="true" style="--lower:30.525%;--point:61.825%;--upper:93.1%"></span><span>19.73 [7.21, 32.24]</span></div>
+        <div class="research-forest-row"><strong>Bronx</strong><span class="research-forest-track" aria-hidden="true" style="--lower:19.525%;--point:43.55%;--upper:67.575%"></span><span>12.42 [2.81, 22.03]</span></div>
+        <div class="research-forest-row"><strong>Manhattan</strong><span class="research-forest-track" aria-hidden="true" style="--lower:9.525%;--point:38.025%;--upper:66.55%"></span><span>10.21 [−1.19, 21.62]</span></div>
+      </figure>
+      <p>Brooklyn and Queens showed increases in both the matched and same-zone approaches. Manhattan’s interval spans zero, so the study leaves that borough inconclusive. Separate intervals do not directly test differences between boroughs.</p>
+      <details>
+        <summary>How we checked timing, placebos, and spillovers</summary>
+        <ul>
+          <li><strong>Before the disruption.</strong> In the balanced event study, the pre-event estimates were close to zero and their intervals included zero.</li>
+          <li><strong>Other clean dates.</strong> On the same 338 pairs, the estimated increase was 18.02 in the real windows and 1.62 in the placebo windows.</li>
+          <li><strong>Nearby comparison zones.</strong> On a common sample, dropping nearly adjacent comparison zones changed the estimate from 18.21 to 18.08.</li>
+        </ul>
+        <p>The causal interpretation depends on the adjusted gap moving similarly without service loss. These checks help assess that assumption. Unmeasured local shocks, spillovers, and errors in measuring service can still affect the result.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="incident">
+      <h2 id="incident">Return to that morning on the L</h2>
+      <p>For incident 201488, the adjusted pickup contrast was <strong>+165.46 per hour in Bushwick North</strong> and <strong>+5.53 in Ridgewood</strong>. Both are comparisons for specific taxi zones. The same incident can affect travel differently from one place to the next. In the study’s leave-one-incident-out check, the overall estimate stayed between 16.94 and 18.77.</p>
+      <p>The study counts completed pickups. Identifying riders who switched from the subway would require data that links individual trips across modes.</p>
+      <div class="research-links">
+        <a href="assistant.html#incident-title">Look up incident 201488 in the project guide</a>
+        <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>
+      </div>
     </section>
   </main>
 </body>
