@@ -29,14 +29,6 @@
     });
   });
   document.getElementById("replay-nav")?.addEventListener("click", () => select(replayIndex, true));
-  for (const link of document.querySelectorAll(".forecast-intro-options a")) {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      const index = link.hash === "#historical-replay" ? replayIndex : liveIndex;
-      select(index, true);
-      tabs[index].focus();
-    });
-  }
   function sync() { select(["#historical-replay", "#main"].includes(location.hash) ? replayIndex : liveIndex, false); }
   window.addEventListener("hashchange", sync);
   window.addEventListener("popstate", sync);

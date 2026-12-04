@@ -1,0 +1,29 @@
+:root { --ink:#153f38; --muted:#50675d; --paper:#f7f8f1; --border:#dce5d9; font-family:system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+* { box-sizing:border-box; }
+body { margin:0; }
+a { color:inherit; }
+a:focus-visible { outline:3px solid #b18a3f; outline-offset:5px; }
+.site-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem clamp(1.2rem,6vw,6rem); border-bottom:1px solid var(--border); }
+.brand { font-weight:750; text-decoration:none; }
+.site-header nav { display:flex; flex-wrap:wrap; gap:.5rem 1.4rem; }
+.site-header nav a { font-size:.9rem; text-underline-offset:.24em; }
+.hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(1.5rem,6vw,6rem); align-items:center; padding:clamp(2rem,6vw,6rem) clamp(1.2rem,6vw,6rem); max-width:95rem; margin:auto; }
+.eyebrow { color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+h1,h2,h3,p { margin:0; }
+h1 { margin:.65rem 0 1.15rem; font:400 clamp(3rem,7.7vw,7rem)/.95 Georgia,serif; letter-spacing:-.055em; }
+.intro { max-width:39ch; color:var(--muted); font-size:clamp(1rem,1.5vw,1.25rem); line-height:1.65; }
+.button { display:inline-flex; gap:1.15rem; align-items:center; margin-top:1.8rem; padding:.85rem 1.15rem; border-radius:.35rem; background:var(--ink); color:#fff; font-weight:650; text-decoration:none; }
+.button:hover { background:#235a4d; }
+.button span { color:#d9ed9b; }
+figure { margin:0; background:#e6efe7; border:1px solid #d5e2d4; border-radius:1rem; overflow:hidden; }
+figure img { display:block; width:100%; height:clamp(13rem,34vw,29rem); object-fit:contain; padding:1rem; }
+figcaption { padding:.75rem 1rem; border-top:1px solid #d5e2d4; font-size:.82rem; color:var(--muted); }
+.options { max-width:95rem; margin:auto; padding:0 clamp(1.2rem,6vw,6rem) 3rem; }
+h2 { font:400 clamp(1.75rem,3.5vw,2.65rem)/1.2 Georgia,serif; margin-bottom:1rem; }
+.option-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+article { background:#fff; border:1px solid var(--border); border-radius:.6rem; padding:1.2rem; }
+h3 { font-size:1.05rem; margin-bottom:.45rem; }
+h3 a { text-underline-offset:.22em; }
+article p { color:var(--muted); font-size:.95rem; line-height:1.55; }
+footer { border-top:1px solid var(--border); color:var(--muted); font-size:.83rem; padding:1rem clamp(1.2rem,6vw,6rem); }
+@media(max-width:720px) { .hero,.option-grid { grid-template-columns:minmax(0,1fr); } .site-header { flex-wrap:wrap; } }

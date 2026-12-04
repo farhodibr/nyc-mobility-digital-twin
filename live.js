@@ -4,12 +4,17 @@ const tableBody = document.querySelector("#predictions");
 const zoneMap = document.querySelector("#live-map");
 const chart = document.querySelector("#live-chart");
 const metricSelect = document.querySelector("#live-metric");
+const issueSelect = document.querySelector("#live-issue");
+const historyStatus = document.querySelector("#live-history-status");
 const time = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York", month: "short", day: "numeric",
   hour: "numeric", minute: "2-digit", timeZoneName: "short"
 });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const source = "https://raw.githubusercontent.com/farhodibr/nyc-mobility-digital-twin/live-feed/latest.json";
+const rawRoot = "https://raw.githubusercontent.com/farhodibr/nyc-mobility-digital-twin";
+const historyUrl = "https://api.github.com/repos/farhodibr/nyc-mobility-digital-twin/commits?sha=live-feed&path=latest.json&per_page=40";
+const historyCache = new Map();
+let requestedFeed = 0;
 let currentFeed;
 let zoneDetails = new Map();
 
@@ -119,15 +124,52 @@ function renderForecast() {
   }));
 }
 
-async function refreshForecast() {
+async function loadHistory() {
   try {
-    const response = await fetch(source, { cache: "no-store" });
-    if (!response.ok) throw new Error("Feed request failed");
-    const feed = await response.json();
+    const response = await fetch(historyUrl);
+    if (!response.ok) throw new Error("Forecast history request failed");
+    const commits = await response.json();
+    const seen = new Set();
+    const previous = [];
+    for (const { sha, commit } of commits) {
+      const prefix = "Publish NYC forecast ";
+      if (!commit.message.startsWith(prefix) || !/^[0-9a-f]{40}$/.test(sha)) continue;
+      const origin = new Date(commit.message.slice(prefix.length).split("\n")[0]);
+      if (!Number.isFinite(origin.valueOf()) || seen.has(origin.valueOf())) continue;
+      seen.add(origin.valueOf());
+      previous.push({ sha, origin });
+    }
+    for (const { sha, origin } of previous.slice(1, 25)) {
+      issueSelect.add(new Option(time.format(origin), sha));
+    }
+    historyStatus.textContent = issueSelect.options.length > 1
+      ? "Choose an earlier issue to see its original predictions." : "Earlier published forecasts will appear here.";
+  } catch {
+    historyStatus.textContent = "Previous forecasts are temporarily unavailable.";
+  }
+  if (new URLSearchParams(location.search).get("view") === "history" && location.hash !== "#historical-replay") {
+    issueSelect.focus();
+  }
+}
+
+async function refreshForecast() {
+  const revision = issueSelect.value;
+  const request = ++requestedFeed;
+  if (revision) statusText.textContent = "Loading the selected forecast…";
+  try {
+    let feed = revision ? historyCache.get(revision) : undefined;
+    if (!feed) {
+      const response = await fetch(`${rawRoot}/${revision || "live-feed"}/latest.json`,
+        { cache: revision ? "force-cache" : "no-store" });
+      if (!response.ok) throw new Error("Feed request failed");
+      feed = await response.json();
+    }
     const issued = new Date(feed.issued_at_utc);
     if (!Number.isFinite(issued.valueOf()) || feed.forecasts?.length !== 1572) {
       throw new Error("Incomplete forecast");
     }
+    if (request !== requestedFeed) return;
+    if (revision) historyCache.set(revision, feed);
     if (!currentFeed) {
       const zones = [...new Set(feed.forecasts.map(row => row.location_id))].sort((a, b) => a - b);
       zoneSelect.replaceChildren(...zones.map(id => {
@@ -138,18 +180,21 @@ async function refreshForecast() {
       zoneSelect.disabled = false;
     }
     currentFeed = feed;
-    const old = Date.now() - issued.valueOf() > 90 * 60 * 1000;
-    statusText.textContent = `Issued ${time.format(issued)}.${old ? " The latest forecast is over 90 minutes old." : ""}`;
+    const old = !revision && Date.now() - issued.valueOf() > 90 * 60 * 1000;
+    statusText.textContent = `${revision ? "Previous forecast issued" : "Issued"} ${time.format(issued)}.${old ? " The latest forecast is over 90 minutes old." : ""}`;
     renderForecast();
   } catch {
+    if (request !== requestedFeed) return;
     statusText.textContent = currentFeed
-      ? `Could not refresh. Showing the forecast issued ${time.format(new Date(currentFeed.issued_at_utc))}.`
+      ? `Could not load the selected forecast. Showing the forecast issued ${time.format(new Date(currentFeed.issued_at_utc))}.`
       : "The live forecast feed is temporarily unavailable.";
   }
 }
 
 zoneSelect.addEventListener("change", renderForecast);
 metricSelect.addEventListener("change", () => { if (currentFeed) renderForecast(); });
+issueSelect.addEventListener("change", refreshForecast);
 refreshForecast();
+loadHistory();
 loadMap();
-setInterval(refreshForecast, 60_000);
+setInterval(() => { if (!issueSelect.value) refreshForecast(); }, 60_000);

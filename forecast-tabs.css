@@ -15,14 +15,3 @@
 #live-forecast-panel table { min-width: 35rem; max-width: 65rem; }
 #live-forecast-panel caption { text-align: left; padding: .5rem 0; font-weight: 600; }
 #live-forecast-panel :is(th, td) { font-size: .875rem; }
-.forecast-intro {
-  padding: clamp(1.2rem, 3.5vw, 2.5rem);
-  background: #153f38;
-  color: #f8fbf4;
-}
-.forecast-intro h1 { font: 400 clamp(2.15rem, 5vw, 3.6rem)/1.08 Georgia, serif; margin: 0 0 .65rem; }
-.forecast-intro > p { max-width: 39rem; margin: 0; color: #e1eee3; font-size: clamp(.95rem, 1.5vw, 1.075rem); }
-.forecast-intro-options { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.forecast-intro-options a { color: #e2f2bb; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; }
-.forecast-intro-options a:focus-visible { outline: 2px solid #e2f2bb; outline-offset: 4px; }
-#live-forecast-panel .live-heading h2 { font: 400 clamp(1.4rem, 3vw, 2rem)/1.2 Georgia, serif; margin: 0 0 .35rem; }

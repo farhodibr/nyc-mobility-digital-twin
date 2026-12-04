@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=3"><script src="live.js?v=3" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=4"><script src="live.js?v=4" defer></script>
 </head>
 <body>
 <main>
-<nav aria-label="Forecast pages"><a href="index.html">Historical replay</a></nav>
+<nav aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
 <div class="live-dashboard">
   <header class="live-heading"><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></header>
+  <div class="live-issue-control">
+    <label for="live-issue">Forecast issue</label>
+    <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
+    <small id="live-history-status" role="status"></small>
+  </div>
   <div class="live-grid">
     <article class="live-card">
       <h2>Where in NYC?</h2>

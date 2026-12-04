@@ -4,6 +4,10 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-heading { margin: 0 0 1.25rem; }
 .live-heading h1 { font: 400 clamp(1.9rem, 4vw, 3rem)/1.15 Georgia, serif; margin: 0 0 .45rem; }
 .live-heading p { color: #536958; margin: 0; }
+.live-issue-control { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-bottom: 1rem; }
+.live-issue-control label { font-weight: 650; }
+.live-issue-control select { max-width: 100%; padding: .35rem; font: inherit; }
+.live-issue-control small { color: #536958; }
 .live-grid { display: grid; grid-template-columns: minmax(16rem, .9fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
 .live-card { background: #fff; border: 1px solid #dce5d7; border-radius: .8rem; padding: clamp(.85rem, 2vw, 1.35rem); min-width: 0; }
 .live-card h2 { font: 400 1.5rem Georgia, serif; margin: 0 0 .8rem; }
