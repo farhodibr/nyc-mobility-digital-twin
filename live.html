@@ -1,26 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live NYC Mobility Forecast</title>
-  <link rel="stylesheet" href="live.css">
-  <script src="live.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live NYC Mobility Forecast</title><link rel="stylesheet" href="live.css"><script src="live.js" defer></script>
 </head>
 <body>
-  <main>
-    <nav aria-label="Forecast pages"><a href="index.html">Historical replay</a></nav>
-    <h1>Live NYC Mobility Forecast</h1>
-    <p id="status" role="status">Loading the latest forecast…</p>
-    <label for="zone">Taxi zone ID</label>
-    <select id="zone" disabled></select>
-    <div class="table-scroll">
-      <table>
-        <caption>Next six hours in New York time</caption>
+<main>
+<nav aria-label="Forecast pages"><a href="index.html">Historical replay</a></nav>
+<div class="live-dashboard">
+  <header class="live-heading"><h1>Live NYC Mobility Forecast</h1><p id="status" role="status">Loading the latest forecast…</p></header>
+  <div class="live-grid">
+    <article class="live-card">
+      <h2>Where in NYC?</h2>
+      <label for="zone">Taxi zone</label><select id="zone" disabled></select>
+      <svg id="live-map" viewBox="0 0 740 730" role="group" aria-label="Taxi zone map shaded by first-hour pickup forecasts"></svg>
+      <p class="live-legend">First-hour pickups <span>Fewer <i></i> More</span></p>
+      <p id="live-zone-name" class="live-zone-name" aria-live="polite"></p>
+    </article>
+    <article class="live-card">
+      <h2>Next six hours</h2>
+      <label for="live-metric">Chart metric</label>
+      <select id="live-metric">
+        <option value="pickup_count">Pickups</option><option value="wait_median_minutes">Median wait</option>
+        <option value="fare_per_mile">Base fare per mile</option><option value="fare_per_minute">Base fare per minute</option>
+      </select>
+      <svg id="live-chart" viewBox="0 0 620 250" role="img" aria-label="Six-hour forecast chart"></svg>
+      <div class="table-scroll"><table>
+        <caption>Hourly forecasts in New York time</caption>
         <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>
         <tbody id="predictions"></tbody>
-      </table>
-    </div>
-  </main>
+      </table></div>
+    </article>
+  </div>
+</div>
+</main>
 </body>
 </html>
