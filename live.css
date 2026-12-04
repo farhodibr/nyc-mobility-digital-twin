@@ -44,6 +44,13 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-question-row { display:flex; gap:.35rem; }
 .live-question-row input { flex:1; min-width:0; padding:.45rem; font:inherit; }
 #live-answer { white-space:pre-line; }
+@media (min-width: 1021px) {
+  .live-heading h1 { font-size:clamp(1.75rem,3vw,2.6rem); }
+  .live-card h2 { margin-bottom:.45rem; }
+  .live-legend { margin:.45rem 0; }
+  .live-zone-name { margin-top:.4rem; }
+  #live-map, #live-chart { height:clamp(11rem,calc(100dvh - 29rem),25rem); }
+}
 @media (max-width: 1020px) {
   .live-grid { grid-template-columns:minmax(0,1fr); }
   .live-panel-picker { display:flex; gap:.35rem; margin:0 0 .55rem; }
