@@ -195,6 +195,13 @@ async function refreshForecast() {
 zoneSelect.addEventListener("change", renderForecast);
 metricSelect.addEventListener("change", () => { if (currentFeed) renderForecast(); });
 issueSelect.addEventListener("change", refreshForecast);
+const displayButtons = document.querySelectorAll("[data-live-panel]");
+displayButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelector(".live-grid").dataset.activePanel = button.dataset.livePanel;
+    displayButtons.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+  });
+});
 document.querySelectorAll("[data-live-dialog]").forEach(button => {
   button.addEventListener("click", () => document.getElementById(button.dataset.liveDialog).showModal());
 });

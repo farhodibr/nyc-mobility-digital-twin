@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=5"><script src="live.js?v=5" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=6"><script src="live.js?v=6" defer></script>
 </head>
 <body>
 <main>
@@ -18,15 +18,20 @@
     <button type="button" data-live-dialog="live-about">About this forecast</button>
     <button type="button" data-live-dialog="live-assistant">Ask about the forecast</button>
   </div>
-  <div class="live-grid">
-    <article class="live-card">
+  <div class="live-panel-picker" role="group" aria-label="Forecast display">
+    <button type="button" data-live-panel="map" aria-pressed="false">Map</button>
+    <button type="button" data-live-panel="chart" aria-pressed="true">Chart</button>
+    <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
+  </div>
+  <div class="live-grid" data-active-panel="chart">
+    <article class="live-card" data-panel-content="map">
       <h2>Where in NYC?</h2>
       <label for="zone">Taxi zone</label><select id="zone" disabled></select>
       <svg id="live-map" viewBox="0 0 740 730" role="group" aria-label="Taxi zone map shaded by first-hour pickup forecasts"></svg>
       <p class="live-legend">First-hour pickups <span>Fewer <i></i> More</span></p>
       <p id="live-zone-name" class="live-zone-name" aria-live="polite"></p>
     </article>
-    <article class="live-card">
+    <article class="live-card" data-panel-content="chart">
       <h2>Next six hours</h2>
       <label for="live-metric">Chart metric</label>
       <select id="live-metric">
@@ -35,7 +40,7 @@
       </select>
       <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
     </article>
-    <article class="live-card live-table-card">
+    <article class="live-card live-table-card" data-panel-content="table">
       <h2>Hourly forecast</h2>
       <div class="table-scroll"><table>
         <caption>Hourly forecasts in New York time</caption>
