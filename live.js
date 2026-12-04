@@ -30,7 +30,7 @@ function renderChart(rows) {
   const top = Math.max(min + .01, max * 1.1);
   const tickFormat = metric.startsWith("fare_") ? value => money.format(value) : value => value.toFixed(1);
   const x = i => 62 + i * 101;
-  const y = value => 202 - 176 * (value - min) / (top - min);
+  const y = value => 315 - 286 * (value - min) / (top - min);
   chart.setAttribute("aria-label", `${metricLabel} for ${zoneDetails.get(Number(zoneSelect.value))?.name ?? "the selected taxi zone"} over six hours`);
   chart.replaceChildren();
   for (let i = 0; i < 5; i++) {
@@ -41,7 +41,7 @@ function renderChart(rows) {
   chart.append(svgElement("polyline", { points: values.map((value, i) => `${x(i)},${y(value)}`).join(" ") }));
   rows.forEach((row, i) => {
     const label = hourTime.format(new Date(row.target_hour_utc));
-    chart.append(svgElement("text", { x: x(i), y: 226, "text-anchor": "middle" }, label));
+    chart.append(svgElement("text", { x: x(i), y: 344, "text-anchor": "middle" }, label));
     const point = svgElement("circle", { cx: x(i), cy: y(values[i]), r: 4 });
     point.append(svgElement("title", {}, `${label}: ${tickFormat(values[i])}`));
     chart.append(point);

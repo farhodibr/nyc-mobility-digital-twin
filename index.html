@@ -4,11 +4,11 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore NYC completed ride activity through a September 2026 historical replay. Choose a taxi zone, inspect six future hours, and advance the simulation clock.">
   <meta name="theme-color" content="#153f38">
-  <title>NYC Ride Forecast · CUNY SPS Capstone</title>
+  <title>Uber and Lyft rides | NYC Forecast</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23153f38'/%3E%3Cpath d='M9 29V11h5l6 10 6-10h5v18h-5V19l-6 9-6-9v10' fill='%23d9ed9b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="forecast-focus.css?v=7"><script src="replay-core.js?v=2" defer></script><script src="app.js?v=10" defer></script>
   <link rel="stylesheet" href="assistant.css?v=4"><script src="assistant-config.js" defer></script><script src="assistant.js?v=4" defer></script>
-<link rel="stylesheet" href="forecast-tabs.css"><script src="forecast-tabs.js" defer></script><link rel="stylesheet" href="live.css?v=2"><script src="live.js?v=2" defer></script></head>
+<link rel="stylesheet" href="forecast-tabs.css?v=2"><script src="forecast-tabs.js?v=2" defer></script><link rel="stylesheet" href="live.css?v=3"><script src="live.js?v=3" defer></script></head>
 <body data-page="pickup" data-replay="september">
   <a class="skip" href="#main">Skip to replay</a>
   <aside class="sidebar">
@@ -22,9 +22,16 @@
   </aside>
   <div class="shell">
     <header class="topbar"><nav class="replay-nav" aria-label="Replay pages"><a href="index.html" aria-current="page">Pickup Forecast</a><a href="wait-fare.html" data-sync-origin>Wait &amp; Fare</a><a href="overview.html" data-sync-origin>12-hour overview</a><a href="assistant.html">Project guide</a><a href="subway-research.html">Subway Research</a></nav><div class="topbar-right"><span class="private-label">SEPTEMBER 2026</span><button class="text-button" data-panel="methods">About this simulation <span>↗</span></button></div></header>
-    <div id="forecast-tabs" role="tablist" aria-label="Forecast views">
-  <button type="button" id="replay-view-tab" role="tab" aria-selected="true" aria-controls="main">Historical Replay</button>
-  <button type="button" id="live-view-tab" role="tab" aria-selected="false" aria-controls="live-forecast-panel" tabindex="-1">Live Forecast</button>
+    <section class="forecast-intro" aria-labelledby="forecast-intro-title">
+  <h1 id="forecast-intro-title">Uber and Lyft rides</h1>
+  <p>What will ride demand look like in your part of New York City? Pick a taxi zone to explore the next six hours of pickups, wait times, and base fares. Forecasts update hourly.</p>
+  <ul class="forecast-intro-options">
+    <li><a href="#live-forecast">Explore the live forecast</a></li>
+    <li><a href="#historical-replay">Replay a July 2026 forecast</a></li>
+  </ul>
+</section><div id="forecast-tabs" role="tablist" aria-label="Forecast views">
+  <button type="button" id="live-view-tab" role="tab" aria-selected="true" aria-controls="live-forecast-panel">Live Forecast</button>
+  <button type="button" id="replay-view-tab" role="tab" aria-selected="false" aria-controls="main" tabindex="-1">Historical Replay</button>
 </div><main id="main" role="tabpanel" aria-labelledby="replay-view-tab">
       <div class="page-heading"><div><h1>Uber and Lyft pickup forecast</h1><p>Forecast the next six hours of completed Uber and Lyft pickups combined. Advance the September 2026 replay to see what happened.</p></div></div>
       <section class="control-panel" aria-label="Replay controls">
@@ -91,7 +98,7 @@
     </main><section id="live-forecast-panel" role="tabpanel" aria-labelledby="live-view-tab" hidden>
 
 <div class="live-dashboard">
-  <header class="live-heading"><h1>Live NYC Mobility Forecast</h1><p id="status" role="status">Loading the latest forecast…</p></header>
+  <header class="live-heading"><h2>Live forecast</h2><p id="status" role="status">Loading the latest forecast…</p></header>
   <div class="live-grid">
     <article class="live-card">
       <h2>Where in NYC?</h2>
@@ -107,7 +114,7 @@
         <option value="pickup_count">Pickups</option><option value="wait_median_minutes">Median wait</option>
         <option value="fare_per_mile">Base fare per mile</option><option value="fare_per_minute">Base fare per minute</option>
       </select>
-      <svg id="live-chart" viewBox="0 0 620 250" role="img" aria-label="Six-hour forecast chart"></svg>
+      <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
       <div class="table-scroll"><table>
         <caption>Hourly forecasts in New York time</caption>
         <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>

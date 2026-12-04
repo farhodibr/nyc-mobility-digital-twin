@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live NYC Mobility Forecast</title><link rel="stylesheet" href="live.css"><script src="live.js" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=3"><script src="live.js?v=3" defer></script>
 </head>
 <body>
 <main>
 <nav aria-label="Forecast pages"><a href="index.html">Historical replay</a></nav>
 <div class="live-dashboard">
-  <header class="live-heading"><h1>Live NYC Mobility Forecast</h1><p id="status" role="status">Loading the latest forecast…</p></header>
+  <header class="live-heading"><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></header>
   <div class="live-grid">
     <article class="live-card">
       <h2>Where in NYC?</h2>
@@ -24,7 +24,7 @@
         <option value="pickup_count">Pickups</option><option value="wait_median_minutes">Median wait</option>
         <option value="fare_per_mile">Base fare per mile</option><option value="fare_per_minute">Base fare per minute</option>
       </select>
-      <svg id="live-chart" viewBox="0 0 620 250" role="img" aria-label="Six-hour forecast chart"></svg>
+      <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
       <div class="table-scroll"><table>
         <caption>Hourly forecasts in New York time</caption>
         <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>
