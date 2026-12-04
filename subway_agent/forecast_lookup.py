@@ -11,7 +11,7 @@ DATA_PATH = (
 
 def get_pickup_forecast(zone_id: int, issued_at: str, horizon: int) -> dict:
 
-    """Look up the original July and September 2026 pickup forecast for a numeric taxi zone ID.
+    """Look up a saved July or September 2026 pickup forecast for a numeric taxi zone ID.
 
     Args:
         zone_id: Numeric NYC taxi zone ID.
@@ -39,7 +39,7 @@ def get_pickup_forecast(zone_id: int, issued_at: str, horizon: int) -> dict:
 
     hour_index, remainder = divmod(issue - first_issue, timedelta(hours=1))
     if remainder or not 0 <= hour_index < data["originCount"]:
-        raise ValueError("Choose an hourly issue time covered by the July replay.")
+        raise ValueError("Choose an hourly issue time covered by the selected replay.")
 
     horizons = data["horizons"]
     if not 1 <= horizon <= horizons:
@@ -47,7 +47,7 @@ def get_pickup_forecast(zone_id: int, issued_at: str, horizon: int) -> dict:
 
     zone = next((row for row in data["zones"] if row["id"] == zone_id), None)
     if zone is None:
-        raise ValueError(f"No July forecast for taxi zone {zone_id}.")
+        raise ValueError(f"No replay forecast for taxi zone {zone_id}.")
 
     position = hour_index * horizons + (horizon - 1)
     target = issue + timedelta(hours=horizon)
@@ -63,6 +63,10 @@ def get_pickup_forecast(zone_id: int, issued_at: str, horizon: int) -> dict:
         actual = replay["counts"][zone_id - 1][target_hour]
 
     return {
+        "model_version": data.get("modelVersion", data.get("artifactId")),
+        "forecast_model": ("XGBoost with weekly MSTL and Tweedie loss (power 1.2)"
+                           if data.get("modelVersion") == "citywide_pickup_weekly_mstl_tweedie_12"
+                           else "XGBoost" if issue.month == 7 else data.get("modelVersion")),
         "zone_id": zone_id,
         "issued_at": issue.isoformat(),
         "target_at": target.isoformat(),
