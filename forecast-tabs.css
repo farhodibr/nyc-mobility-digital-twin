@@ -1,0 +1,17 @@
+#forecast-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: .75rem clamp(1rem, 3vw, 2.5rem) 0;
+  border-bottom: 1px solid var(--border, #dce5d7);
+}
+#forecast-tabs button { padding: .65rem .8rem; font-size: .875rem; color: var(--ink, #153f38); }
+#forecast-tabs [aria-selected="true"] { border-bottom: 3px solid currentColor; font-weight: 700; }
+#forecast-tabs button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#live-forecast-panel { padding: clamp(1rem, 3vw, 2.5rem); }
+#live-forecast-panel [role="status"] { margin: .5rem 0 1.25rem; }
+#live-forecast-panel select { margin-inline-start: .5rem; }
+#live-forecast-panel .table-scroll { overflow-x: auto; margin-top: 1rem; }
+#live-forecast-panel table { min-width: 35rem; max-width: 65rem; }
+#live-forecast-panel caption { text-align: left; padding: .5rem 0; font-weight: 600; }
+#live-forecast-panel :is(th, td) { font-size: .875rem; }
