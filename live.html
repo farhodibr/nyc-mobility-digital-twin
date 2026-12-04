@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=4"><script src="live.js?v=4" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=5"><script src="live.js?v=5" defer></script>
 </head>
 <body>
 <main>
 <nav aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
 <div class="live-dashboard">
-  <header class="live-heading"><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></header>
+  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
   <div class="live-issue-control">
     <label for="live-issue">Forecast issue</label>
     <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
     <small id="live-history-status" role="status"></small>
+  </div></header>
+  <div class="live-standalone-actions">
+    <button type="button" data-live-dialog="live-about">About this forecast</button>
+    <button type="button" data-live-dialog="live-assistant">Ask about the forecast</button>
   </div>
   <div class="live-grid">
     <article class="live-card">
@@ -30,6 +34,9 @@
         <option value="fare_per_mile">Base fare per mile</option><option value="fare_per_minute">Base fare per minute</option>
       </select>
       <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
+    </article>
+    <article class="live-card live-table-card">
+      <h2>Hourly forecast</h2>
       <div class="table-scroll"><table>
         <caption>Hourly forecasts in New York time</caption>
         <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>
@@ -37,6 +44,31 @@
       </table></div>
     </article>
   </div>
+  <dialog id="live-about" aria-labelledby="live-about-title">
+    <form method="dialog"><button class="live-close" aria-label="Close forecast information">×</button></form>
+    <h2 id="live-about-title">About this forecast</h2>
+    <p>Each hourly run predicts completed Uber and Lyft pickups, median wait, and base fare per mile and per minute for the next six hours across 262 NYC taxi zones.</p>
+    <h3>Models and inputs</h3>
+    <p>Pickup counts use an XGBoost Tweedie model with daily and weekly patterns learned from the same period last year. Separate XGBoost models estimate wait and base fare. All four use the calendar, taxi zone, ECMWF weather forecasts, ESPN home schedules, and Ticketmaster concert windows.</p>
+    <h3>When can we compare with actual rides?</h3>
+    <p>NYC TLC typically publishes trip records monthly with about a two-month delay. We can score live predictions after matching records arrive. The historical replay uses a simulated clock to reveal its already-recorded outcomes.</p>
+    <p>These are zone-level estimates. Base fare excludes fees and tips, and the event feeds cover listed events. A forecast can miss sudden changes in demand.</p>
+  </dialog>
+  <dialog id="live-assistant" aria-labelledby="live-assistant-title">
+    <form method="dialog"><button class="live-close" aria-label="Close forecast assistant">×</button></form>
+    <h2 id="live-assistant-title">Ask about the forecast</h2>
+    <p>Hi! I can help you read the six-hour forecast for the zone and issue you have open.</p>
+    <div class="live-suggestions">
+      <button type="button" data-live-question="When are pickups busiest?">Busiest hour</button>
+      <button type="button" data-live-question="What is the wait and fare?">Wait and fares</button>
+      <button type="button" data-live-question="When can I see actual rides?">When do actuals arrive?</button>
+    </div>
+    <form id="live-question-form">
+      <label for="live-question">Your question</label>
+      <div class="live-question-row"><input id="live-question" required maxlength="240" placeholder="What goes into the pickup model?"><button type="submit">Ask</button></div>
+    </form>
+    <p id="live-answer" role="status"></p>
+  </dialog>
 </div>
 </main>
 </body>

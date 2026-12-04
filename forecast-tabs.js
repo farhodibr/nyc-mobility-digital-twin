@@ -7,6 +7,7 @@
   const replayIndex = 1 - liveIndex;
 
   function select(index, updateUrl) {
+    document.body.dataset.forecastView = index === liveIndex ? "live" : "replay";
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
@@ -29,6 +30,20 @@
     });
   });
   document.getElementById("replay-nav")?.addEventListener("click", () => select(replayIndex, true));
+  const drawer = document.getElementById("forecast-drawer");
+  const drawerButton = document.getElementById("forecast-drawer-button");
+  function setDrawer(open) {
+    if (!drawer || !drawerButton) return;
+    drawer.dataset.open = String(open);
+    drawerButton.setAttribute("aria-expanded", String(open));
+  }
+  drawerButton?.addEventListener("click", () => setDrawer(drawer.dataset.open !== "true"));
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && drawer?.dataset.open === "true") {
+      setDrawer(false);
+      drawerButton.focus();
+    }
+  });
   function sync() { select(["#historical-replay", "#main"].includes(location.hash) ? replayIndex : liveIndex, false); }
   window.addEventListener("hashchange", sync);
   window.addEventListener("popstate", sync);

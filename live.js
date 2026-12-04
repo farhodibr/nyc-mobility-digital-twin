@@ -33,7 +33,8 @@ function renderChart(rows) {
   const max = Math.max(...values);
   const min = metric === "pickup_count" ? 0 : Math.max(0, Math.min(...values) - max * .1);
   const top = Math.max(min + .01, max * 1.1);
-  const tickFormat = metric.startsWith("fare_") ? value => money.format(value) : value => value.toFixed(1);
+  const tickFormat = metric.startsWith("fare_") ? value => money.format(value)
+    : metric === "pickup_count" ? value => String(Math.round(value)) : value => value.toFixed(1);
   const x = i => 62 + i * 101;
   const y = value => 315 - 286 * (value - min) / (top - min);
   chart.setAttribute("aria-label", `${metricLabel} for ${zoneDetails.get(Number(zoneSelect.value))?.name ?? "the selected taxi zone"} over six hours`);
@@ -66,7 +67,7 @@ function paintMap(selected) {
     const shade = [226, 236, 214].map((v, i) => Math.round(v + ([45, 103, 75][i] - v) * share));
     path.setAttribute("fill", `rgb(${shade.join(",")})`);
     path.setAttribute("aria-pressed", String(id === selected));
-    path.firstElementChild.textContent = `${zoneDetails.get(id).name}: ${count.toFixed(1)} pickups in hour 1`;
+    path.firstElementChild.textContent = `${zoneDetails.get(id).name}: ${Math.round(count)} pickups in hour 1`;
   }
 }
 
@@ -112,7 +113,7 @@ function renderForecast() {
   tableBody.replaceChildren(...rows.map(row => {
     const tr = document.createElement("tr");
     for (const value of [
-      time.format(new Date(row.target_hour_utc)), row.pickup_count.toFixed(1),
+      time.format(new Date(row.target_hour_utc)), String(Math.round(row.pickup_count)),
       `${row.wait_median_minutes.toFixed(1)} min`,
       money.format(row.fare_per_mile), money.format(row.fare_per_minute)
     ]) {
@@ -194,6 +195,60 @@ async function refreshForecast() {
 zoneSelect.addEventListener("change", renderForecast);
 metricSelect.addEventListener("change", () => { if (currentFeed) renderForecast(); });
 issueSelect.addEventListener("change", refreshForecast);
+document.querySelectorAll("[data-live-dialog]").forEach(button => {
+  button.addEventListener("click", () => document.getElementById(button.dataset.liveDialog).showModal());
+});
+
+function answerForecast(question) {
+  const words = question.toLowerCase().trim();
+  if (/actual|observ|compare|delay|publish|accuracy|accurate|limitation/.test(words)) {
+    return "Good question. The forecasts update hourly, but the NYC TLC trip records used to check them arrive monthly, usually about two months later. Once those records arrive, we can compare the saved forecast with completed rides in the same zone and hour.";
+  }
+  if (/model|weather|train|inputs|feature|works|sports|concert/.test(words)) {
+    return "The pickup model uses XGBoost with a Tweedie objective and seasonal patterns from last year. Wait and the two base fare estimates use separate XGBoost models. They look at the taxi zone, calendar, weather forecasts, and nearby scheduled sports or concerts.";
+  }
+  if (/previous|earlier|history|older/.test(words)) {
+    return "Use Forecast issue above the map to open an earlier issue. The map, chart, and table will all switch to the predictions saved at that time.";
+  }
+  if (!currentFeed) return "I’m still waiting for the forecast to load. Try again in a moment.";
+  const zone = Number(zoneSelect.value);
+  const name = zoneDetails.get(zone)?.name ?? `taxi zone ${zone}`;
+  const rows = currentFeed.forecasts.filter(row => row.location_id === zone)
+    .sort((a, b) => a.forecast_horizon - b.forecast_horizon);
+  if (!rows.length) return "I couldn’t find forecasts for that zone. Try a different zone on the map.";
+  const first = rows[0];
+  const peak = rows.reduce((a, b) => b.pickup_count > a.pickup_count ? b : a);
+  const at = row => time.format(new Date(row.target_hour_utc));
+  const clock = words.match(/\b(1[0-2]|[1-9])(?::00)?\s*(a\.?m\.?|p\.?m\.?)\b/);
+  const requestedHour = clock && (Number(clock[1]) % 12 + (clock[2].startsWith("p") ? 12 : 0));
+  const hour24 = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" });
+  const selected = clock ? rows.find(row => Number(hour24.format(new Date(row.target_hour_utc))) === requestedHour) : first;
+  if (!selected) return "That hour isn’t in the selected issue. The table shows the six hours this issue covers.";
+  if (/busy|busiest|peak|pickup|demand|rides/.test(words)) {
+    if (clock || /next hour|first hour/.test(words)) return `At ${at(selected)}, the model expects about ${Math.round(selected.pickup_count)} pickups in ${name}.`;
+    return `For ${name}, the busiest hour in this issue is ${at(peak)}, with about ${Math.round(peak.pickup_count)} pickups. The first hour, ${at(first)}, is forecast at ${Math.round(first.pickup_count)} pickups.`;
+  }
+  if (/wait|price|fare|cost/.test(words)) {
+    return `For ${name} at ${at(selected)}, the median wait is about ${selected.wait_median_minutes.toFixed(1)} minutes. The base fare estimates are ${money.format(selected.fare_per_mile)} per mile and ${money.format(selected.fare_per_minute)} per minute. The table shows how those numbers change over the other hours.`;
+  }
+  return "I can help with the selected zone and forecast issue. Try asking when pickups are busiest, what the wait or base fare is, what goes into the models, or when actual rides become available.";
+}
+
+const answer = document.getElementById("live-answer");
+const questionInput = document.getElementById("live-question");
+function showForecastAnswer(question) {
+  if (question.trim()) answer.textContent = answerForecast(question);
+}
+document.getElementById("live-question-form").addEventListener("submit", event => {
+  event.preventDefault();
+  showForecastAnswer(questionInput.value);
+});
+document.querySelectorAll("[data-live-question]").forEach(button => {
+  button.addEventListener("click", () => {
+    questionInput.value = button.dataset.liveQuestion;
+    showForecastAnswer(questionInput.value);
+  });
+});
 refreshForecast();
 loadHistory();
 loadMap();
