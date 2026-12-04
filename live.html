@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uber and Lyft rides</title><link rel="stylesheet" href="live.css?v=7"><script src="live.js?v=6" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=8"><script src="live.js?v=7" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
 </head>
-<body>
+<body data-forecast-view="live">
 <main>
-<nav aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
+<nav class="topbar-right" aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
 <div class="live-dashboard">
   <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
   <div class="live-issue-control">
@@ -16,7 +16,6 @@
   </div></header>
   <div class="live-standalone-actions">
     <button type="button" data-live-dialog="live-about">About this forecast</button>
-    <button type="button" data-live-dialog="live-assistant">Ask about the forecast</button>
   </div>
   <div class="live-panel-picker" role="group" aria-label="Forecast display">
     <button type="button" data-live-panel="map" aria-pressed="false">Map</button>
@@ -58,21 +57,6 @@
     <h3>When can we compare with actual rides?</h3>
     <p>NYC TLC typically publishes trip records monthly with about a two-month delay. We can score live predictions after matching records arrive. The historical replay uses a simulated clock to reveal its already-recorded outcomes.</p>
     <p>These are zone-level estimates. Base fare excludes fees and tips, and the event feeds cover listed events. A forecast can miss sudden changes in demand.</p>
-  </dialog>
-  <dialog id="live-assistant" aria-labelledby="live-assistant-title">
-    <form method="dialog"><button class="live-close" aria-label="Close forecast assistant">×</button></form>
-    <h2 id="live-assistant-title">Ask about the forecast</h2>
-    <p>Hi! I can help you read the six-hour forecast for the zone and issue you have open.</p>
-    <div class="live-suggestions">
-      <button type="button" data-live-question="When are pickups busiest?">Busiest hour</button>
-      <button type="button" data-live-question="What is the wait and fare?">Wait and fares</button>
-      <button type="button" data-live-question="When can I see actual rides?">When do actuals arrive?</button>
-    </div>
-    <form id="live-question-form">
-      <label for="live-question">Your question</label>
-      <div class="live-question-row"><input id="live-question" required maxlength="240" placeholder="What goes into the pickup model?"><button type="submit">Ask</button></div>
-    </form>
-    <p id="live-answer" role="status"></p>
   </dialog>
 </div>
 </main>

@@ -1,3 +1,4 @@
+(() => {
 const statusText = document.querySelector("#status");
 const zoneSelect = document.querySelector("#zone");
 const tableBody = document.querySelector("#predictions");
@@ -206,57 +207,131 @@ document.querySelectorAll("[data-live-dialog]").forEach(button => {
   button.addEventListener("click", () => document.getElementById(button.dataset.liveDialog).showModal());
 });
 
-function answerForecast(question) {
+
+const metricSpecs = {
+  pickup_count: ["Pickups", "rides", number => Math.round(number)],
+  wait_median_minutes: ["Median wait", "minutes", number => Number(number.toFixed(1))],
+  fare_per_mile: ["Base fare per mile", "USD per mile", number => Number(number.toFixed(2))],
+  fare_per_minute: ["Base fare per minute", "USD per minute", number => Number(number.toFixed(2))],
+};
+const hour24 = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York", hour: "numeric", hourCycle: "h23",
+});
+const normalize = text => text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+let previousQuestion = {};
+
+function answerLive(question) {
   const words = question.toLowerCase().trim();
-  if (/actual|observ|compare|delay|publish|accuracy|accurate|limitation/.test(words)) {
-    return "Good question. The forecasts update hourly, but the NYC TLC trip records used to check them arrive monthly, usually about two months later. Once those records arrive, we can compare the saved forecast with completed rides in the same zone and hour.";
+  const text = normalize(words);
+  if (/\b(actuals?|observed|delay|limitations?|accuracy|accurate)\b/.test(words)) {
+    return { answer: "We can check those predictions once NYC TLC publishes the matching trip records. The forecasts refresh hourly, but TLC typically publishes completed trips about two months later. Our replay shows what a comparison looks like once those actuals are available." };
   }
-  if (/model|weather|train|inputs|feature|works|sports|concert/.test(words)) {
-    return "The pickup model uses XGBoost with a Tweedie objective and seasonal patterns from last year. Wait and the two base fare estimates use separate XGBoost models. They look at the taxi zone, calendar, weather forecasts, and nearby scheduled sports or concerts.";
+  if (/\b(model|models|train|trained|inputs|features|weather|sports|concerts)\b/.test(words)) {
+    return { answer: "Pickups use an XGBoost Tweedie model with daily and weekly patterns from the same period last year. Separate XGBoost models predict median wait and base fare per mile and minute. They use the zone, calendar, weather forecasts, and scheduled sports and concerts." };
   }
-  if (/previous|earlier|history|older/.test(words)) {
-    return "Use Forecast issue above the map to open an earlier issue. The map, chart, and table will all switch to the predictions saved at that time.";
+  if (/\b(previous|earlier|older) (forecasts?|issues?)\b/.test(words) && /\b(where|how|find|open)\b/.test(words)) {
+    return { answer: "Choose an earlier time in the **Forecast issue** menu. I’ll use that issue’s original predictions when you ask a question." };
   }
-  if (!currentFeed) return "I’m still waiting for the forecast to load. Try again in a moment.";
-  const zone = Number(zoneSelect.value);
-  const name = zoneDetails.get(zone)?.name ?? `taxi zone ${zone}`;
+  if (/^\s*(hi|hello|hey)[!?.\s]*$/.test(words)) {
+    return { answer: "Hi! Try asking for a neighborhood and hour, like “What’s the forecast for Brighton Beach at 4 p.m.?” I can also chart pickups, wait, or fares across the six hours." };
+  }
+  if (!currentFeed) return { answer: "The forecast is still loading. Give it a moment and try again." };
+
+  let remainingText = " " + text + " ";
+  const mentions = [...zoneDetails.values()].sort((a, b) => b.name.length - a.name.length).filter(zone => {
+    const name = " " + normalize(zone.name) + " ";
+    if (!remainingText.includes(name)) return false;
+    remainingText = remainingText.replaceAll(name, " ");
+    return true;
+  });
+  const namedZone = mentions[0];
+  const zoneId = words.match(/\b(?:taxi )?zone\s+(\d{1,3})\b/);
+  const followup = !namedZone && !zoneId && /^(and\b|what about\b|how about\b|show (me )?(that|it)\b)/.test(words);
+  const place = words.match(/\b(?:forecast|pickups?|demand|rides|wait(?: time)?|fares?|price)\s+(?:for|in)\s+(.+?)(?=\s+at\b|\?|$)/);
+  if (place && !namedZone && !zoneId && !/\b(?:(selected|this|my|the) zone|next|today|tomorrow)\b|^\d/.test(place[1])) {
+    return { answer: "I couldn’t match **" + place[1].trim() + "** to a taxi zone. Try its name as it appears in the map selector, or give me a zone ID." };
+  }
+  const zone = namedZone?.id ?? (zoneId ? Number(zoneId[1]) : followup && previousQuestion.zone
+    ? previousQuestion.zone : Number(zoneSelect.value));
+  const name = zoneDetails.get(zone)?.name ?? "taxi zone " + zone;
   const rows = currentFeed.forecasts.filter(row => row.location_id === zone)
     .sort((a, b) => a.forecast_horizon - b.forecast_horizon);
-  if (!rows.length) return "I couldn’t find forecasts for that zone. Try a different zone on the map.";
-  const first = rows[0];
-  const peak = rows.reduce((a, b) => b.pickup_count > a.pickup_count ? b : a);
+  if (!rows.length) return { answer: "I don’t have forecast rows for that taxi zone. Try one shown on the map." };
+
   const at = row => time.format(new Date(row.target_hour_utc));
-  const clock = words.match(/\b(1[0-2]|[1-9])(?::00)?\s*(a\.?m\.?|p\.?m\.?)\b/);
-  const requestedHour = clock && (Number(clock[1]) % 12 + (clock[2].startsWith("p") ? 12 : 0));
-  const hour24 = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" });
-  const selected = clock ? rows.find(row => Number(hour24.format(new Date(row.target_hour_utc))) === requestedHour) : first;
-  if (!selected) return "That hour isn’t in the selected issue. The table shows the six hours this issue covers.";
-  if (/busy|busiest|peak|pickup|demand|rides/.test(words)) {
-    if (clock || /next hour|first hour/.test(words)) return `At ${at(selected)}, the model expects about ${Math.round(selected.pickup_count)} pickups in ${name}.`;
-    return `For ${name}, the busiest hour in this issue is ${at(peak)}, with about ${Math.round(peak.pickup_count)} pickups. The first hour, ${at(first)}, is forecast at ${Math.round(first.pickup_count)} pickups.`;
+  const clock = words.match(/\b(1[0-2]|[1-9])(?::([0-5]\d))?\s*([ap]\.?m\.?|m)(?=\W|$)/)
+    || words.match(/\bat\s+(2[0-3]|1\d|0?\d)(?::([0-5]\d))?\b/);
+  const wantsChart = /\b(chart|plot|graph|trend|visualize)\b/.test(words);
+  const asksPeak = /\b(busy|busiest|peak|highest|most)\b/.test(words);
+  const recognized = /\b(forecast|predict|prediction|outlook|wait|fare|price|cost|rides|pickups|demand|next|hour|busy|busiest|peak|highest|most)\b/.test(words);
+  if (!clock && !wantsChart && !asksPeak && !recognized && !followup) {
+    return { answer: "I can look up forecasts by taxi zone and hour, show a chart, or explain how the models work. Try “Chart pickups in Brighton Beach” or “What’s the median wait in zone 186 at 4 p.m.?”" };
   }
-  if (/wait|price|fare|cost/.test(words)) {
-    return `For ${name} at ${at(selected)}, the median wait is about ${selected.wait_median_minutes.toFixed(1)} minutes. The base fare estimates are ${money.format(selected.fare_per_mile)} per mile and ${money.format(selected.fare_per_minute)} per minute. The table shows how those numbers change over the other hours.`;
+  const previousHour = followup && previousQuestion.issue === currentFeed.issued_at_utc ? previousQuestion.hour : undefined;
+  let selected;
+  if (clock) {
+    const rawHour = Number(clock[1]);
+    const suffix = clock[3]?.replaceAll(".", "");
+    const hour = suffix === "am" || suffix === "pm" ? rawHour % 12 + (suffix === "pm" ? 12 : 0) : rawHour;
+    const possible = !["am", "pm"].includes(suffix) && rawHour >= 1 && rawHour <= 12
+      ? [rawHour % 12, rawHour % 12 + 12] : [hour];
+    const matches = rows.filter(row => possible.includes(Number(hour24.format(new Date(row.target_hour_utc)))));
+    if (matches.length > 1) return { answer: "There’s more than one match for that hour. Did you mean a.m. or p.m.?" };
+    if (!matches.length) return { answer: "That time is outside the selected issue. For **" + name + "**, this issue covers **" + at(rows[0]) + " through " + at(rows.at(-1)) + "**. You can switch the forecast issue above the map." };
+    selected = matches[0];
+  } else if (previousHour && !asksPeak && !wantsChart) {
+    selected = rows.find(row => row.target_hour_utc === previousHour);
   }
-  return "I can help with the selected zone and forecast issue. Try asking when pickups are busiest, what the wait or base fare is, what goes into the models, or when actual rides become available.";
+  const wait = /\b(wait|waiting)\b/.test(words);
+  const price = /\b(fares?|price|cost|mile|minute)\b/.test(words) && !/\bwait(?:ing)? minutes?\b/.test(words);
+  const metrics = wait && price ? ["wait_median_minutes", "fare_per_mile", "fare_per_minute"]
+    : wait ? ["wait_median_minutes"]
+    : price ? /\bmile\b/.test(words) ? ["fare_per_mile"] : /\bminute\b/.test(words) ? ["fare_per_minute"] : ["fare_per_mile", "fare_per_minute"]
+    : wantsChart || /\b(pickups?|rides|demand)\b/.test(words) || asksPeak ? ["pickup_count"] : Object.keys(metricSpecs);
+  const primary = metrics[0];
+  const row = selected ?? (asksPeak ? rows.reduce((a, b) => b[primary] > a[primary] ? b : a) : rows[0]);
+  previousQuestion = { zone, issue: currentFeed.issued_at_utc, hour: row.target_hour_utc };
+  if (mentions.length > 1 && /\b(compare|versus|vs)\b/.test(words)) {
+    const comparison = mentions.map(place => ({
+      label: place.name,
+      value: metricSpecs[primary][2](currentFeed.forecasts.find(
+        item => item.location_id === place.id && item.target_hour_utc === row.target_hour_utc,
+      )[primary]),
+    }));
+    return {
+      answer: "Here’s how **" + metricSpecs[primary][0].toLowerCase() + "** compare at **" + at(row) + "**.",
+      charts: [{ title: metricSpecs[primary][0] + " by taxi zone", unit: metricSpecs[primary][1], rows: comparison }],
+    };
+  }
+  const readings = {
+    pickup_count: Math.round(row.pickup_count).toLocaleString("en-US") + " pickups",
+    wait_median_minutes: row.wait_median_minutes.toFixed(1) + " minutes median wait",
+    fare_per_mile: money.format(row.fare_per_mile) + " per mile",
+    fare_per_minute: money.format(row.fare_per_minute) + " per minute",
+  };
+  const summary = asksPeak && !selected ? "The highest " + metricSpecs[primary][0].toLowerCase() + " forecast is "
+    : selected ? "Here’s what the model expects for " : "For the first hour in this issue, here’s the forecast for ";
+  const answer = summary + "**" + name + "** at **" + at(row) + "**. " +
+    metrics.map(metric => readings[metric]).join(", ") + ".";
+  const charts = wantsChart ? metrics.map(metric => ({
+    title: metricSpecs[metric][0] + " · " + name,
+    unit: metricSpecs[metric][1],
+    rows: rows.map(item => ({ label: hourTime.format(new Date(item.target_hour_utc)), value: metricSpecs[metric][2](item[metric]) })),
+  })) : [];
+  return { answer, charts };
 }
 
-const answer = document.getElementById("live-answer");
-const questionInput = document.getElementById("live-question");
-function showForecastAnswer(question) {
-  if (question.trim()) answer.textContent = answerForecast(question);
-}
-document.getElementById("live-question-form").addEventListener("submit", event => {
-  event.preventDefault();
-  showForecastAnswer(questionInput.value);
-});
-document.querySelectorAll("[data-live-question]").forEach(button => {
-  button.addEventListener("click", () => {
-    questionInput.value = button.dataset.liveQuestion;
-    showForecastAnswer(questionInput.value);
-  });
-});
+window.liveForecastAssistant = {
+  answer: answerLive,
+  context: () => {
+    const zone = zoneDetails.get(Number(zoneSelect.value))?.name ?? "your selected taxi zone";
+    if (!currentFeed) return "Live forecasts are loading.";
+    return zone + " · Forecast issued " + time.format(new Date(currentFeed.issued_at_utc));
+  },
+};
 refreshForecast();
 loadHistory();
 loadMap();
 setInterval(() => { if (!issueSelect.value) refreshForecast(); }, 60_000);
+
+})();

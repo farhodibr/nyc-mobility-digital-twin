@@ -25,7 +25,6 @@ body[data-forecast-view] .sidebar { display:none; }
 .forecast-drawer[data-open="true"] .drawer-panel { display:block; }
 body[data-forecast-view="live"] :is(.replay-only-controls,.drawer-replay),
 body[data-forecast-view="replay"] :is(.live-only-controls,.drawer-live) { display:none; }
-body[data-forecast-view="live"] :is(.assistant-launch,.assistant-dock) { display:none; }
 .live-only-controls { display:flex; flex-wrap:wrap; gap:.25rem .75rem; }
 body[data-forecast-view] .topbar { height:auto; min-height:3rem; padding:.45rem clamp(.7rem,1.5vw,1.2rem); gap:.65rem; }
 body[data-forecast-view] #forecast-tabs { padding:.2rem clamp(.7rem,1.5vw,1.2rem) 0; }

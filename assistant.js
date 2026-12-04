@@ -207,6 +207,8 @@ function mountAssistant() {
   const followup = panel.querySelector(".assistant-followup");
   const submit = form.querySelector('[type="submit"]');
   let previousTurn = "";
+  const liveAssistant = () => document.body.dataset.forecastView === "live" ? window.liveForecastAssistant : undefined;
+  const viewContext = () => liveAssistant()?.context() || currentReplayView().split("\n").slice(0, 3).join("\n");
 
   function toggle(open) {
     panel.hidden = !open;
@@ -214,7 +216,8 @@ function mountAssistant() {
     document.body.classList.toggle("assistant-open", open);
     if (open) {
       document.body.classList.toggle("assistant-expanded", Boolean(answer.textContent));
-      context.textContent = currentReplayView().split("\n").slice(0, 3).join("\n");
+      context.textContent = viewContext();
+      if (liveAssistant()) question.placeholder = "What’s the forecast for Brighton Beach at 4 p.m.?";
       question.focus({ preventScroll: true });
     } else {
       document.body.classList.remove("assistant-expanded");
@@ -242,7 +245,10 @@ function mountAssistant() {
   explain.addEventListener("click", () => {
     document.body.classList.add("assistant-expanded");
     charts.replaceChildren();
-    if (document.body.dataset.page) {
+    if (liveAssistant()) {
+      context.textContent = viewContext();
+      answer.textContent = "Pick a zone or name one here. Ask about an hour in the selected forecast issue, or ask me to chart pickups, wait, or base fares across all six hours.";
+    } else if (document.body.dataset.page) {
       context.textContent = currentReplayView().split("\n").slice(0, 3).join("\n");
       answer.textContent = [
         "The issue time is when the forecast was made. Each target hour is the hour being predicted.",
@@ -263,6 +269,15 @@ function mountAssistant() {
     const value = question.value.trim();
     if (!value || submit.disabled) return;
     document.body.classList.add("assistant-expanded");
+    const live = liveAssistant();
+    if (live) {
+      const result = live.answer(value);
+      context.textContent = live.context();
+      showAnswer(answer, result.answer);
+      charts.replaceChildren(...(result.charts || []).map(renderChart));
+      followup.hidden = false;
+      return;
+    }
     const pageContext = currentReplayView();
     context.textContent = pageContext.split("\n").slice(0, 3).join("\n");
     charts.replaceChildren();
