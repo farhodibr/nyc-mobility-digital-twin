@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live NYC Mobility Forecast</title>
+  <link rel="stylesheet" href="live.css">
+  <script src="live.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Forecast pages"><a href="index.html">Historical replay</a></nav>
+    <h1>Live NYC Mobility Forecast</h1>
+    <p id="status" role="status">Loading the latest forecast…</p>
+    <label for="zone">Taxi zone ID</label>
+    <select id="zone" disabled></select>
+    <div class="table-scroll">
+      <table>
+        <caption>Next six hours in New York time</caption>
+        <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>
+        <tbody id="predictions"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

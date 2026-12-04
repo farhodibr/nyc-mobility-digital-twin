@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; line-height: 1.5; }
+main { max-width: 58rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+h1 { line-height: 1.15; }
+label { font-weight: 600; }
+select { font: inherit; margin-inline-start: .5rem; padding: .3rem .5rem; }
+.table-scroll { overflow-x: auto; margin-top: 1.5rem; }
+table { border-collapse: collapse; width: 100%; min-width: 38rem; }
+caption { text-align: left; padding: .5rem 0; font-weight: 600; }
+th, td { text-align: right; padding: .65rem; border-bottom: 1px solid GrayText; }
+th:first-child, td:first-child { text-align: left; }
+td { font-variant-numeric: tabular-nums; }
