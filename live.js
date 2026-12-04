@@ -7,6 +7,10 @@ const chart = document.querySelector("#live-chart");
 const metricSelect = document.querySelector("#live-metric");
 const issueSelect = document.querySelector("#live-issue");
 const historyStatus = document.querySelector("#live-history-status");
+const zoneSearchToggle = document.querySelector("#live-zone-search-toggle");
+const zoneSearch = document.querySelector("#live-zone-search");
+const zoneQuery = document.querySelector("#live-zone-query");
+const zoneResults = document.querySelector("#live-zone-results");
 const time = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York", month: "short", day: "numeric",
   hour: "numeric", minute: "2-digit", timeZoneName: "short"
@@ -56,6 +60,55 @@ function renderChart(rows) {
 }
 
 const hourTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric" });
+const shortTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+
+function populateZoneOptions(ids, selected) {
+  const options = ids.map(id => {
+    const zone = zoneDetails.get(id);
+    return { id, label: zone ? `${zone.name} · ${zone.borough}` : `Zone ${id}` };
+  });
+  if (zoneDetails.size) options.sort((a, b) => a.label.localeCompare(b.label));
+  zoneSelect.replaceChildren(...options.map(({ id, label }) => new Option(label, id)));
+  zoneSelect.value = String(selected);
+}
+
+function searchZones() {
+  const query = normalize(zoneQuery.value);
+  zoneResults.replaceChildren();
+  if (!query) return;
+  const matches = [...zoneDetails.values()].filter(zone => zone.id === Number(query) ||
+    normalize(`${zone.name} ${zone.borough}`).includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
+  for (const zone of matches) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${zone.name} · ${zone.borough}`;
+    button.addEventListener("click", () => {
+      chooseZone(zone.id);
+      toggleZoneSearch(false);
+      zoneSelect.focus();
+    });
+    zoneResults.append(button);
+  }
+  if (!matches.length) zoneResults.textContent = "No matching taxi zones.";
+}
+
+function toggleZoneSearch(open) {
+  zoneSearch.hidden = !open;
+  zoneSearchToggle.setAttribute("aria-expanded", String(open));
+  if (open) {
+    zoneQuery.value = "";
+    searchZones();
+    zoneQuery.focus();
+  }
+}
+
+function chooseZone(id) {
+  if (!currentFeed) return;
+  zoneSelect.value = String(id);
+  if (document.querySelector(".live-grid").dataset.activePanel === "map") setDisplayPanel("chart");
+  renderForecast();
+}
 
 function paintMap(selected) {
   const counts = new Map(currentFeed.forecasts.filter(row => row.forecast_horizon === 1)
@@ -82,22 +135,18 @@ async function loadMap() {
       const path = svgElement("path", { d: zone.path, "data-zone": zone.id, role: "button",
         tabindex: "0", "aria-label": `${zone.name}, ${zone.borough}` });
       path.append(svgElement("title", {}, zone.name));
-      const choose = () => {
-        if (!currentFeed) return;
-        zoneSelect.value = String(zone.id);
-        renderForecast();
-      };
+      const choose = () => chooseZone(zone.id);
       path.addEventListener("click", choose);
       path.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); }
       });
       return path;
     }));
-    for (const option of zoneSelect.options) {
-      const zone = zoneDetails.get(Number(option.value));
-      if (zone) option.textContent = `${zone.name} · ${zone.borough}`;
+    if (currentFeed) {
+      populateZoneOptions([...zoneSelect.options].map(option => Number(option.value)), zoneSelect.value);
+      zoneSearchToggle.hidden = false;
+      renderForecast();
     }
-    if (currentFeed) renderForecast();
   } catch {
     zoneMap.replaceChildren(svgElement("text", { x: 30, y: 50 }, "The map is unavailable. Use the taxi zone selector."));
   }
@@ -108,13 +157,22 @@ function renderForecast() {
   const rows = currentFeed.forecasts.filter(row => row.location_id === zone)
     .sort((a, b) => a.forecast_horizon - b.forecast_horizon);
   const details = zoneDetails.get(zone);
-  document.querySelector("#live-zone-name").textContent = details ? `${details.name} · ${details.borough}` : `Taxi zone ${zone}`;
+  if (!rows.length) return;
+  const place = details?.name ?? `Taxi zone ${zone}`;
+  document.querySelector("#live-zone-name").textContent = details ? `${place} · ${details.borough}` : place;
+  const metric = metricSelect.selectedOptions[0].textContent;
+  const coverage = `${time.format(new Date(rows[0].target_hour_utc))} to ${time.format(new Date(rows.at(-1).target_hour_utc))}`;
+  document.querySelector("#live-chart-title").textContent = `${metric} in ${place}`;
+  document.querySelector("#live-table-title").textContent = `Hourly forecast · ${place}`;
+  const units = metricSpecs[metricSelect.value][1];
+  document.querySelector("#live-chart-context").textContent = `${units} · ${coverage}`;
+  document.querySelector("#live-table-context").textContent = coverage;
   paintMap(zone);
   renderChart(rows);
   tableBody.replaceChildren(...rows.map(row => {
     const tr = document.createElement("tr");
     for (const value of [
-      time.format(new Date(row.target_hour_utc)), String(Math.round(row.pickup_count)),
+      shortTime.format(new Date(row.target_hour_utc)), String(Math.round(row.pickup_count)),
       `${row.wait_median_minutes.toFixed(1)} min`,
       money.format(row.fare_per_mile), money.format(row.fare_per_minute)
     ]) {
@@ -146,8 +204,10 @@ async function loadHistory() {
     }
     historyStatus.textContent = issueSelect.options.length > 1
       ? "Choose an earlier issue to see its original predictions." : "Earlier published forecasts will appear here.";
+    historyStatus.classList.toggle("sr-only", issueSelect.options.length > 1);
   } catch {
     historyStatus.textContent = "Previous forecasts are temporarily unavailable.";
+    historyStatus.classList.remove("sr-only");
   }
   if (new URLSearchParams(location.search).get("view") === "history" && location.hash !== "#historical-replay") {
     issueSelect.focus();
@@ -174,12 +234,9 @@ async function refreshForecast() {
     if (revision) historyCache.set(revision, feed);
     if (!currentFeed) {
       const zones = [...new Set(feed.forecasts.map(row => row.location_id))].sort((a, b) => a - b);
-      zoneSelect.replaceChildren(...zones.map(id => {
-        const zone = zoneDetails.get(id);
-        return new Option(zone ? `${zone.name} · ${zone.borough}` : id, id);
-      }));
-      zoneSelect.value = String(zones.includes(186) ? 186 : zones[0]);
+      populateZoneOptions(zones, zones.includes(186) ? 186 : zones[0]);
       zoneSelect.disabled = false;
+      zoneSearchToggle.hidden = zoneDetails.size === 0;
     }
     currentFeed = feed;
     const old = !revision && Date.now() - issued.valueOf() > 90 * 60 * 1000;
@@ -193,15 +250,26 @@ async function refreshForecast() {
   }
 }
 
-zoneSelect.addEventListener("change", renderForecast);
+zoneSelect.addEventListener("change", () => chooseZone(zoneSelect.value));
+zoneSearchToggle.addEventListener("click", () => toggleZoneSearch(zoneSearch.hidden));
+zoneQuery.addEventListener("input", searchZones);
+zoneQuery.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    toggleZoneSearch(false);
+    zoneSearchToggle.focus();
+  } else if (event.key === "Enter") {
+    zoneResults.querySelector("button")?.click();
+  }
+});
 metricSelect.addEventListener("change", () => { if (currentFeed) renderForecast(); });
 issueSelect.addEventListener("change", refreshForecast);
 const displayButtons = document.querySelectorAll("[data-live-panel]");
+function setDisplayPanel(panel) {
+  document.querySelector(".live-grid").dataset.activePanel = panel;
+  displayButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.livePanel === panel)));
+}
 displayButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelector(".live-grid").dataset.activePanel = button.dataset.livePanel;
-    displayButtons.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
-  });
+  button.addEventListener("click", () => setDisplayPanel(button.dataset.livePanel));
 });
 document.querySelectorAll("[data-live-dialog]").forEach(button => {
   button.addEventListener("click", () => document.getElementById(button.dataset.liveDialog).showModal());

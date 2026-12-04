@@ -2,18 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uber and Lyft rides</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=9"><script src="live.js?v=7" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+<title>Uber and Lyft rides</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=10"><script src="live.js?v=8" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
 </head>
 <body data-forecast-view="live">
 <main>
 <nav class="topbar-right" aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
 <div class="live-dashboard">
   <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
-  <div class="live-issue-control">
-    <label for="live-issue">Forecast issue</label>
-    <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
-    <small id="live-history-status" role="status"></small>
-  </div></header>
+    <div class="live-view-controls">
+      <div class="live-zone-control">
+        <label for="zone">Taxi zone</label>
+        <div class="live-zone-row"><select id="zone" disabled></select>
+          <button id="live-zone-search-toggle" type="button" hidden aria-expanded="false" aria-controls="live-zone-search">Search</button>
+        </div>
+        <div id="live-zone-search" hidden>
+          <label for="live-zone-query">Search by zone name or number</label>
+          <input id="live-zone-query" type="search" autocomplete="off" placeholder="Try Brighton Beach">
+          <div id="live-zone-results" aria-label="Matching taxi zones"></div>
+        </div>
+      </div>
+      <div class="live-issue-control">
+        <label for="live-issue">Forecast issue</label>
+        <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
+        <small id="live-history-status" role="status" class="sr-only"></small>
+      </div>
+    </div>
+  </header>
   <div class="live-standalone-actions">
     <button type="button" data-live-dialog="live-about">About this forecast</button>
   </div>
@@ -25,13 +39,13 @@
   <div class="live-grid" data-active-panel="chart">
     <article class="live-card" data-panel-content="map">
       <h2>Where in NYC?</h2>
-      <label for="zone">Taxi zone</label><select id="zone" disabled></select>
       <svg id="live-map" viewBox="0 0 740 730" role="group" aria-label="Taxi zone map shaded by first-hour pickup forecasts"></svg>
       <p class="live-legend">First-hour pickups <span>Fewer <i></i> More</span></p>
       <p id="live-zone-name" class="live-zone-name" aria-live="polite"></p>
     </article>
     <article class="live-card" data-panel-content="chart">
-      <h2>Next six hours</h2>
+      <h2 id="live-chart-title">Six-hour forecast</h2>
+      <p class="live-panel-context" id="live-chart-context">Target hours in New York time</p>
       <label for="live-metric">Chart metric</label>
       <select id="live-metric">
         <option value="pickup_count">Pickups</option><option value="wait_median_minutes">Median wait</option>
@@ -40,10 +54,10 @@
       <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
     </article>
     <article class="live-card live-table-card" data-panel-content="table">
-      <h2>Hourly forecast</h2>
+      <h2 id="live-table-title">Hourly forecast</h2>
       <div class="table-scroll"><table>
-        <caption>Hourly forecasts in New York time</caption>
-        <thead><tr><th scope="col">Target hour</th><th scope="col">Pickups</th><th scope="col">Median wait</th><th scope="col">Base fare / mile</th><th scope="col">Base fare / minute</th></tr></thead>
+        <caption id="live-table-context">Target hours in New York time</caption>
+        <thead><tr><th scope="col">Hour</th><th scope="col">Pickups <small>rides</small></th><th scope="col">Median wait <small>min</small></th><th scope="col">Base fare <small>$/mile</small></th><th scope="col">Base fare <small>$/min</small></th></tr></thead>
         <tbody id="predictions"></tbody>
       </table></div>
     </article>
