@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore hourly Uber and Lyft pickup, wait, and base fare forecasts across New York City taxi zones.">
   <title>Uber and Lyft rides | NYC Forecast</title>
-  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="landing.css?v=2">
+  
   <script>
     if (["#live-forecast", "#historical-replay", "#main"].includes(location.hash)) {
       location.replace("forecast.html" + location.hash);
     }
   </script>
-<link rel="stylesheet" href="site-polish.css?v=1"></head>
+<link rel="stylesheet" href="site-polish.css?v=2"></head>
 <body>
   <header class="site-header">
     <a class="brand" href="./">NYC Uber &amp; Lyft Forecasts</a>
@@ -22,7 +23,7 @@
       <div class="hero-copy">
         <p class="eyebrow">New York City · Hourly forecasts</p>
         <h1 id="page-title">Uber and Lyft rides</h1>
-        <p class="intro">See how ride activity is expected to change across New York City over the next six hours. Choose a taxi zone and explore predicted pickups, median wait, and base fares per mile and per minute.</p>
+        <p class="intro">Explore the next six hours of Uber and Lyft pickups, median wait, and base fares in 262 New York City taxi zones.</p>
         <a class="button" href="forecast.html#live-forecast">See the live forecast <span aria-hidden="true">↗</span></a>
       </div>
       <figure><img src="landing-map.svg" width="740" height="730" alt="Map of New York City taxi zones"><figcaption>262 taxi zones across New York City</figcaption></figure>
@@ -37,10 +38,10 @@
       </div>
     </section>
   </main>
-  <footer class="capstone-credit">
-    <div><strong>CUNY School of Professional Studies</strong><span>MS in Data Science Capstone Project</span></div>
-    <div><strong>Farhod Ibragimov</strong><span>Project author</span></div>
-    <div><strong>Professor George Hagstrom</strong><span>Capstone course instructor</span></div>
-  </footer>
-</body>
+  
+<footer class="site-capstone-credit" aria-label="Capstone project credits">
+  <div><strong>CUNY School of Professional Studies</strong><span>MS in Data Science Capstone Project</span></div>
+  <div><strong>Farhod Ibragimov</strong><span>Project author</span></div>
+  <div><strong>Professor George Hagstrom</strong><span>Capstone course instructor</span></div>
+</footer></body>
 </html>

@@ -3,30 +3,62 @@
   outline: 2px solid #2d674b;
   outline-offset: 3px;
 }
+.site-capstone-credit {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: .45rem clamp(.6rem, 2.5vw, 2rem);
+  margin: 0;
+  padding: .65rem clamp(1rem, 5vw, 5rem);
+  border-top: 1px solid #ccdcd1;
+  background: #e6efe7;
+  color: #33564a;
+  font: .82rem/1.35 system-ui, sans-serif;
+}
+.site-capstone-credit strong, .site-capstone-credit span { display:block; }
+.site-capstone-credit strong { color:#153f38; font-size:.92rem; }
+.site-capstone-credit span { margin-top:.12rem; }
+@media (max-width: 670px) {
+  .site-capstone-credit { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .site-capstone-credit > :first-child { grid-column:1 / -1; }
+}
+@media (min-width: 1021px) {
+  body[data-forecast-view="live"] #live-forecast-panel :is(#live-map, #live-chart) {
+    height: clamp(11rem, calc(100dvh - 32rem), 25rem);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @keyframes forecast-enter {
-    from { opacity: .45; transform: translateY(6px); }
+    from { opacity: .2; transform: translateY(16px); }
     to { opacity: 1; transform: translateY(0); }
   }
   :where(.hero-copy, .hero figure, .research-hero, .guide-header, .live-heading, .page-heading) {
-    animation: forecast-enter 420ms ease-out both;
+    animation: forecast-enter 620ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  :where(.hero figure, .option-grid article, .research-story .research-step) {
+    animation: forecast-enter 690ms cubic-bezier(.2,.75,.25,1) 85ms both;
   }
   :where(.option-grid article, .live-card, .research-step, .research-finding) {
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+    transition: border-color 240ms ease, box-shadow 240ms ease, translate 240ms ease;
   }
   :where(.button, .live-panel-picker button, #forecast-tabs button, .research-jump a) {
     transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
   :where(#live-map path, #zone-map path) {
-    transition: fill 240ms ease, stroke-width 140ms ease;
+    transition: fill 360ms ease, stroke-width 170ms ease;
   }
   :where(.assistant-panel:not([hidden]), dialog[open]) {
-    animation: forecast-enter 220ms ease-out both;
+    animation: forecast-enter 360ms ease-out both;
   }
 }
 @media (hover: hover) {
   :where(.option-grid article, .live-card, .research-step):hover {
     border-color: #a9c4b0;
-    box-shadow: 0 5px 16px #153f3810;
+    box-shadow: 0 8px 22px #153f3826;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.option-grid article, .live-card, .research-step):hover {
+    translate: 0 -3px;
   }
 }
