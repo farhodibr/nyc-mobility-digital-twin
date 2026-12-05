@@ -95,3 +95,27 @@
   .research-forest-row { grid-template-columns: minmax(5.5rem, .42fr) minmax(0, 1fr); }
   .research-forest-row > :last-child { grid-column: 2; }
 }
+.research-story {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  list-style: none;
+  margin: 1.2rem 0;
+  padding: 0;
+}
+.research-step {
+  padding: .9rem 1rem;
+  background: #fff;
+  border: 1px solid #d5e5dc;
+  border-radius: .65rem;
+}
+.research-step a { font-weight: 700; text-underline-offset: .22em; }
+.research-step p { margin: .35rem 0 0; font-size: .92rem; }
+.compact-research-details .table-scroll { max-height: 14rem; overflow: auto; }
+.compact-research-details thead th { position: sticky; top: 0; background: #eef5f1; }
+.compact-research-details :is(td, th) { padding: .42rem .55rem; font-size: .84rem; }
+.research-method summary { font-weight: 700; }
+@media (max-width: 660px) {
+  .research-story { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .research-step { padding: .65rem .8rem; }
+}

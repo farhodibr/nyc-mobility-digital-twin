@@ -1,0 +1,32 @@
+/* Shared motion and interaction cues across the project pages. */
+:where(a, button, summary, select, input):focus-visible {
+  outline: 2px solid #2d674b;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes forecast-enter {
+    from { opacity: .45; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :where(.hero-copy, .hero figure, .research-hero, .guide-header, .live-heading, .page-heading) {
+    animation: forecast-enter 420ms ease-out both;
+  }
+  :where(.option-grid article, .live-card, .research-step, .research-finding) {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  :where(.button, .live-panel-picker button, #forecast-tabs button, .research-jump a) {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+  :where(#live-map path, #zone-map path) {
+    transition: fill 240ms ease, stroke-width 140ms ease;
+  }
+  :where(.assistant-panel:not([hidden]), dialog[open]) {
+    animation: forecast-enter 220ms ease-out both;
+  }
+}
+@media (hover: hover) {
+  :where(.option-grid article, .live-card, .research-step):hover {
+    border-color: #a9c4b0;
+    box-shadow: 0 5px 16px #153f3810;
+  }
+}

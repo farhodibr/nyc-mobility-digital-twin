@@ -49,9 +49,10 @@
     const stations = record.stations;
     const zoneCount = new Set(results.map((row) => row.taxi_zone_id)).size;
     const effect = record.effect.replaceAll("_", " ");
-    const strongest = [...results].sort((a, b) =>
+    const ordered = [...results].sort((a, b) =>
       Math.abs(b.adjusted_pickup_contrast_per_hour) - Math.abs(a.adjusted_pickup_contrast_per_hour)
-    )[0];
+    );
+    const strongest = ordered[0];
     const routeLabel = routes.length ? ` on ${routes.join(", ")} train service` : "";
     const summary = `The alert was classified as ${effect}${routeLabel}. The study estimated changes in completed Uber and Lyft pickups in ${zoneCount} matched taxi ${zoneCount === 1 ? "zone" : "zones"}. The largest estimated change by magnitude was ${signed.format(strongest.adjusted_pickup_contrast_per_hour)} pickups per hour in ${zoneName(strongest.taxi_zone_id)}.`;
     const zoneResults = results.map((row) => `${zoneName(row.taxi_zone_id)}: observed ${count.format(row.observed_pickups_per_hour)}, adjusted change ${signed.format(row.adjusted_pickup_contrast_per_hour)} pickups/hour.`);
@@ -60,23 +61,28 @@
       chartElement("h3", "", `Incident ${eventId} · ${record.local_date}`),
       chartElement("p", "disruption-summary", summary),
       chartElement("p", "", `Alert opened ${dateLabel(record.alert_start)} · Closing update ${dateLabel(record.alert_end)}`),
-      chartElement("h4", "", "Completed Uber and Lyft pickups by taxi zone"),
-      dataTable(["Taxi zone", "Borough", "Recorded pickups/hour", "Estimated change/hour"], results.map((row) => [
-        `${zoneName(row.taxi_zone_id)} (${row.taxi_zone_id})`,
-        row.zone_borough,
-        count.format(row.observed_pickups_per_hour),
-        signed.format(row.adjusted_pickup_contrast_per_hour),
-      ])),
       renderChart({
-        title: "Estimated change in Uber and Lyft pickups by taxi zone",
-        unit: "Additional completed pickups per hour",
-        rows: results.map((row) => ({ label: zoneName(row.taxi_zone_id), value: row.adjusted_pickup_contrast_per_hour })),
+        title: "Where pickups changed most",
+        unit: "Estimated change in completed pickups per hour",
+        rows: ordered.slice(0, 4).map((row) => ({
+          label: zoneName(row.taxi_zone_id), value: row.adjusted_pickup_contrast_per_hour,
+        })),
+        note: ordered.length > 4 ? "Showing the four largest changes by magnitude. The full table lists every matched zone." : undefined,
       }),
       chartElement("p", "disruption-note", "Observed counts are hourly averages during the study’s eligible hours. Each adjusted change compares the zone with matched zones. The study-wide confidence interval does not apply to individual incidents."),
     );
 
+    const zoneSection = disclosure(`Full pickup results · ${zoneCount} ${zoneCount === 1 ? "zone" : "zones"}`);
+    zoneSection.className = "compact-research-details";
+    zoneSection.append(dataTable(["Taxi zone", "Recorded / hr", "Estimated change / hr"], ordered.map((row) => [
+      `${zoneName(row.taxi_zone_id)} (${row.taxi_zone_id})`,
+      count.format(row.observed_pickups_per_hour),
+      signed.format(row.adjusted_pickup_contrast_per_hour),
+    ])));
+    detail.append(zoneSection);
+
     const stationSection = disclosure("Measured station service-loss windows");
-    stationSection.open = true;
+    stationSection.className = "compact-research-details";
     stationSection.append(chartElement("p", "", "These intervals join consecutive 15-minute bins with full or partial route loss at stations linked to the matched zones. The station intervals can extend beyond the hours used to estimate pickup changes."));
     if (stations.length) {
       stationSection.append(dataTable(["Station", "Route / feed direction", "Taxi zones", "Measured loss windows"], stations.map((station) => [

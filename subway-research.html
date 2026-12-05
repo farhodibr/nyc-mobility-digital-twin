@@ -4,23 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How the NYC Mobility Digital Twin measured subway service loss and estimated its effect on completed pickups.">
-  <title>Subway Research | NYC Mobility Digital Twin</title>
+  <title>Subway Research | NYC Uber &amp; Lyft Forecasts</title>
   <link rel="stylesheet" href="assistant.css?v=4">
-  <link rel="stylesheet" href="subway-research.css?v=2">
+  <link rel="stylesheet" href="subway-research.css?v=3">
   <script src="assistant-config.js" defer></script>
   <script src="assistant.js?v=4" defer></script>
-  <script src="subway-research.js?v=2" defer></script>
-</head>
+  <script src="subway-research.js?v=3" defer></script>
+<link rel="stylesheet" href="site-polish.css?v=1"></head>
 <body class="assistant-reference research-page" data-research>
   <main>
     <header class="guide-header">
-      <nav aria-label="Project pages"><a href="index.html">Pickup Forecast</a><a href="wait-fare.html">Wait &amp; Fare</a><a href="overview.html">12-hour Overview</a><a href="assistant.html">Project guide</a></nav>
+      <nav aria-label="Project pages"><a href="./">NYC Uber &amp; Lyft Forecasts</a><a href="forecast.html#live-forecast">Live forecast</a><a href="forecast.html#historical-replay">Historical replay</a><a href="assistant.html">Project guide</a></nav>
     </header>
 
     <div class="research-hero">
       <div>
-        <h1>When the L train stopped serving stations, what happened to ride pickups?</h1>
-        <p>On May 20, 2025, an alert reported a break in westbound L service between Myrtle–Wyckoff and Bedford Avenue. During the measured disruption hours, Bushwick North averaged 268.5 completed Uber and Lyft pickups per hour. How much of that activity was unusual for that place and time?</p>
+        <h1>When the L train stopped, did Uber and Lyft pickups rise?</h1>
+        <p>On May 20, 2025, westbound L service was disrupted between Myrtle–Wyckoff and Bedford Avenue. In Bushwick North, Uber and Lyft completed an average of 268.5 pickups per hour during the measured disruption. How much of that would have happened on a normal morning?</p>
         <p>Across 163 matched incidents, we estimated <strong>18.06 additional completed pickups per hour</strong> during selected weekday daytime service-loss windows.</p>
       </div>
       <div class="research-finding">
@@ -30,6 +30,11 @@
         <dl><dt>95% confidence interval</dt><dd>12.06 to 24.05</dd><dt>Matched sample</dt><dd>368 episode–zone pairs</dd></dl>
       </div>
     </div>
+    <ol class="research-story" aria-label="How the study answered the question">
+      <li class="research-step"><a href="#measured">Locate the service loss</a><p>Use reconstructed train records to identify affected stations and hours.</p></li>
+      <li class="research-step"><a href="#did">Find a fair comparison</a><p>Ask how pickups changed in similar taxi zones where service held up.</p></li>
+      <li class="research-step"><a href="#results">Check the result</a><p>Adjust for usual ride patterns and weather, then see whether the estimate holds.</p></li>
+    </ol>
     <nav class="research-jump" aria-label="On this page">
       <a href="#measured">From alerts to exposure</a><a href="#did">Worked calculation</a><a href="#regression">Regression</a><a href="#results">Results and checks</a><a href="#disruption-explorer">Explore disruptions</a>
     </nav>
@@ -69,8 +74,9 @@
     </section>
 
     <section aria-labelledby="regression">
-      <h2 id="regression">Account for the clock and the weather</h2>
+      <h2 id="regression">Rain and rush hour can change the picture</h2>
       <p>Matching still leaves a problem. Affected zones can usually pull ahead of their comparisons at noon even when subway service is normal. We used their clean eight-week history to estimate each pair’s usual pickup gap for the same weekday and hour.</p>
+      <details class="research-method"><summary>See the adjustments and regression equation</summary>
       <figure class="research-equation">
         <figcaption>1. Subtract the usual gap</figcaption>
         <div class="equation-text" aria-label="Adjusted gap equals affected pickups minus average comparison pickups minus the usual weekday and hour gap">
@@ -95,6 +101,7 @@
         </dl>
         <p><strong>β is the answer.</strong> It measures the estimated change in the adjusted gap during disruption hours after accounting for weather. We estimate it at <strong>18.06 pickups per hour</strong>.</p>
       </figure>
+      </details>
       <details>
         <summary>Why weight the regression and cluster by incident?</summary>
         <p>Each pair gets one unit of weight before and one during. Each hour’s weight is 1 divided by the number of hours in its pair and period. For example, three baseline hours get one-third each and two disruption hours get one-half each. This gives longer disruptions the same total weight per pair. An incident affecting several zones can still contribute multiple pairs.</p>
@@ -107,7 +114,9 @@
     </section>
 
     <section aria-labelledby="results">
-      <h2 id="results">What held up when we changed the comparison?</h2>
+      <h2 id="results">The increase held up across several checks</h2>
+      <p>The main estimate was about <strong>18 extra pickups per hour</strong> in affected zones during the studied weekday daytime disruptions. Estimates across the four methods ranged from about <strong>15 to 18</strong>. Brooklyn and Queens showed increases in both the matched and same-zone approaches. Manhattan’s estimate is less certain because its interval includes zero.</p>
+      <details><summary>See the four estimates</summary>
       <div class="table-scroll">
         <table>
           <caption>Estimated pickups per hour across the main specifications</caption>
@@ -120,7 +129,7 @@
           </tbody>
         </table>
       </div>
-      <p>These models share data, and some use slightly different samples. The estimates show how the result changes with the design.</p>
+      <p>These models share data, and some use slightly different samples. The estimates show how the result changes with the design.</p></details>
       <figure class="research-forest">
         <figcaption>Estimated additional pickups per hour by borough</figcaption>
         <p>Dots show estimates. Lines show 95% confidence intervals. The dashed marker shows zero.</p>
@@ -129,7 +138,7 @@
         <div class="research-forest-row"><strong>Bronx</strong><span class="research-forest-track" aria-hidden="true" style="--lower:19.525%;--point:43.55%;--upper:67.575%"></span><span>12.42 [2.81, 22.03]</span></div>
         <div class="research-forest-row"><strong>Manhattan</strong><span class="research-forest-track" aria-hidden="true" style="--lower:9.525%;--point:38.025%;--upper:66.55%"></span><span>10.21 [−1.19, 21.62]</span></div>
       </figure>
-      <p>Brooklyn and Queens showed increases in both the matched and same-zone approaches. Manhattan’s interval spans zero, so the study leaves that borough inconclusive. Separate intervals do not directly test differences between boroughs.</p>
+      <p>Separate intervals do not directly test differences between boroughs. The trip records also don’t tell us which riders switched from the subway.</p>
       <details>
         <summary>How we checked timing, placebos, and spillovers</summary>
         <ul>
