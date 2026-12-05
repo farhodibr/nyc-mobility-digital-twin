@@ -6,8 +6,9 @@
 .site-capstone-credit {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  gap: .45rem clamp(.6rem, 2.5vw, 2rem);
+  grid-template-columns: repeat(3, max-content);
+  justify-content: start;
+  gap: .45rem clamp(.65rem, 2vw, 1.6rem);
   margin: 0;
   padding: .65rem clamp(1rem, 5vw, 5rem);
   border-top: 1px solid #ccdcd1;
@@ -19,7 +20,7 @@
 .site-capstone-credit strong { color:#153f38; font-size:.92rem; }
 .site-capstone-credit span { margin-top:.12rem; }
 @media (max-width: 670px) {
-  .site-capstone-credit { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .site-capstone-credit { grid-template-columns: repeat(2, minmax(0, max-content)); }
   .site-capstone-credit > :first-child { grid-column:1 / -1; }
 }
 @media (min-width: 1021px) {
