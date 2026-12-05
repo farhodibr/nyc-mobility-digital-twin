@@ -6,19 +6,24 @@
   <title>NYC Uber &amp; Lyft Forecastss for Drivers</title>
   <link rel="manifest" href="driver.webmanifest">
   <link rel="apple-touch-icon" href="driver-192.png">
-  <link rel="stylesheet" href="driver.css">
-  <script src="driver.js" defer></script>
+  <link rel="stylesheet" href="driver.css?v=2">
+  <script src="driver.js?v=2" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body>
   <main>
     <nav aria-label="Site"><a href="./">NYC Uber &amp; Lyft Forecasts</a></nav>
     <h1>My Zone</h1>
     <p class="intro">See the next six hours of expected Uber and Lyft pickups where you are.</p>
-    <button type="button" id="locate">Use my location</button>
+    <button type="button" id="locate">Refresh my location</button>
     <p id="location-status" role="status">Your location stays on this device.</p>
     <label for="driver-zone">Taxi zone</label>
     <select id="driver-zone"><option value="">Choose a zone</option></select>
-    <section aria-labelledby="zone-title">
+    <section id="driver-map-card" aria-labelledby="driver-map-title" hidden>
+      <h2 id="driver-map-title">Selected taxi zone</h2>
+      <svg id="driver-map" role="img" aria-labelledby="driver-map-title"></svg>
+      <button type="button" id="show-driver-forecast" aria-expanded="false" aria-controls="driver-forecast">See forecast</button>
+    </section>
+    <section id="driver-forecast" aria-labelledby="zone-title" hidden>
       <h2 id="zone-title">Zone forecast</h2>
       <p id="driver-status" role="status">Loading the latest forecast…</p>
       <table hidden id="driver-table">

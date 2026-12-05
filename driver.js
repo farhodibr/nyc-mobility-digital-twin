@@ -5,12 +5,17 @@
   const locationStatus = document.getElementById("location-status");
   const status = document.getElementById("driver-status");
   const table = document.getElementById("driver-table");
+  const mapCard = document.getElementById("driver-map-card");
+  const map = document.getElementById("driver-map");
+  const forecast = document.getElementById("driver-forecast");
+  const showForecast = document.getElementById("show-driver-forecast");
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
   });
   let feed;
   let zones = new Map();
   let geometry;
+  let locationRequest = 0;
 
   async function json(url) {
     const response = await fetch(url, { cache: url === feedUrl ? "no-store" : "default" });
@@ -64,6 +69,25 @@
     table.hidden = !rows.length;
   }
 
+  function selectZone(zone) {
+    forecast.hidden = true;
+    showForecast.textContent = "See forecast";
+    showForecast.setAttribute("aria-expanded", "false");
+    mapCard.hidden = !zone;
+    map.replaceChildren();
+    if (!zone) return;
+    document.getElementById("driver-map-title").textContent = zone.name + " · " + zone.borough;
+    if (zone.path) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", zone.path);
+      map.append(path);
+      const { x, y, width, height } = path.getBBox();
+      const pad = Math.max(width, height) * .14 || 1;
+      map.setAttribute("viewBox", [x - pad, y - pad, width + 2 * pad, height + 2 * pad].join(" "));
+    }
+    render();
+  }
+
   async function refresh() {
     try {
       const next = await json(feedUrl);
@@ -91,17 +115,19 @@
     }
   }
 
-  locate.addEventListener("click", () => {
+  function locateDriver() {
     if (!navigator.geolocation) {
       locationStatus.textContent = "Location is unavailable in this browser. Choose a taxi zone below.";
       return;
     }
     locate.disabled = true;
+    const request = ++locationRequest;
     locationStatus.textContent = "Looking up your taxi zone…";
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
       try {
         geometry ??= json("driver-zones.json");
         const boundaries = await geometry;
+        if (request !== locationRequest) return;
         const id = findZone(coords.longitude, coords.latitude, boundaries);
         const zone = zones.get(id);
         if (!zone) {
@@ -110,7 +136,7 @@
         }
         picker.value = String(id);
         locationStatus.textContent = "Location matched to " + zone.name + ".";
-        render();
+        selectZone(zone);
       } catch {
         geometry = undefined;
         locationStatus.textContent = "Could not check the zone boundary. You can choose a zone below.";
@@ -119,16 +145,30 @@
       }
     }, error => {
       locate.disabled = false;
+      if (request !== locationRequest) return;
       locationStatus.textContent = error.code === 1 ? "Location permission was declined. You can choose a zone below."
         : "Could not get your location. Try again or choose a zone below.";
     }, { timeout: 12_000, maximumAge: 30_000 });
-  });
+  }
+  locate.addEventListener("click", locateDriver);
   picker.addEventListener("change", () => {
+    locationRequest++;
     locationStatus.textContent = "Taxi zone selected manually.";
-    render();
+    selectZone(zones.get(Number(picker.value)));
+  });
+  showForecast.addEventListener("click", () => {
+    const open = forecast.hidden;
+    forecast.hidden = !open;
+    showForecast.textContent = open ? "Hide forecast" : "See forecast";
+    showForecast.setAttribute("aria-expanded", String(open));
+    if (open) forecast.scrollIntoView({ block: "nearest" });
   });
   locate.disabled = true;
-  loadZones().then(() => { if (zones.size) locate.disabled = false; });
+  loadZones().then(() => {
+    if (!zones.size) return;
+    locate.disabled = false;
+    if (!picker.value) locateDriver();
+  });
   refresh();
   setInterval(refresh, 60_000);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("driver-sw.js", { scope: "./driver.html" }).catch(() => {});

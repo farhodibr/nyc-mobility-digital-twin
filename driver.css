@@ -8,6 +8,8 @@ h1 { font:400 3rem/1 Georgia,serif; margin:.7rem 0 .35rem; }
 button,select { min-height:3rem; font:inherit; border-radius:.55rem; }
 button { width:100%; background:#153f38; color:white; border:0; font-weight:700; cursor:pointer; }
 button:disabled { opacity:.65; }
+#driver-map { display:block; width:100%; height:12rem; margin:.45rem 0 .65rem; border-radius:.45rem; background:#e8f1ed; }
+#driver-map path { fill:#77a58d; stroke:#153f38; stroke-width:2; vector-effect:non-scaling-stroke; fill-rule:evenodd; }
 label { display:block; font-weight:650; margin-bottom:.25rem; }
 select { width:100%; background:white; color:#153f38; border:1px solid #9eb6a8; padding:.35rem .65rem; }
 section { margin-top:1rem; background:white; border:1px solid #dce5d7; border-radius:.7rem; padding:.75rem; }
