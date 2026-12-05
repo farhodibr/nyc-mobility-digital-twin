@@ -61,8 +61,7 @@
     const body = document.getElementById("driver-predictions");
     body.replaceChildren(...rows.map(row => {
       const tr = document.createElement("tr");
-      for (const value of [time.format(new Date(row.target_hour_utc)), Math.round(row.pickup_count),
-        row.wait_median_minutes.toFixed(1) + " min"]) {
+      for (const value of [time.format(new Date(row.target_hour_utc)), Math.round(row.pickup_count)]) {
         const td = document.createElement("td");
         td.textContent = value;
         tr.append(td);
