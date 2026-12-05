@@ -5,8 +5,8 @@
   const locationStatus = document.getElementById("location-status");
   const status = document.getElementById("driver-status");
   const table = document.getElementById("driver-table");
-  const mapCard = document.getElementById("driver-map-card");
   const map = document.getElementById("driver-map");
+  const mapOverview = document.getElementById("driver-map-overview");
   const forecast = document.getElementById("driver-forecast");
   const showForecast = document.getElementById("show-driver-forecast");
   const time = new Intl.DateTimeFormat("en-US", {
@@ -16,6 +16,9 @@
   let zones = new Map();
   let geometry;
   let locationRequest = 0;
+  const cityView = [0, 0, 740, 730];
+  const mapPaths = new Map();
+  let cameraFrame;
 
   async function json(url) {
     const response = await fetch(url, { cache: url === feedUrl ? "no-store" : "default" });
@@ -73,19 +76,47 @@
     forecast.hidden = true;
     showForecast.textContent = "See forecast";
     showForecast.setAttribute("aria-expanded", "false");
-    mapCard.hidden = !zone;
-    map.replaceChildren();
-    if (!zone) return;
+    showForecast.hidden = !zone;
+    const selected = zone && mapPaths.get(zone.id);
+    map.querySelector(".selected")?.classList.remove("selected");
+    if (!zone) {
+      showCity();
+      return;
+    }
     document.getElementById("driver-map-title").textContent = zone.name + " · " + zone.borough;
-    if (zone.path) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", zone.path);
-      map.append(path);
-      const { x, y, width, height } = path.getBBox();
-      const pad = Math.max(width, height) * .14 || 1;
-      map.setAttribute("viewBox", [x - pad, y - pad, width + 2 * pad, height + 2 * pad].join(" "));
+    if (selected) {
+      selected.classList.add("selected");
+      const { x, y, width, height } = selected.getBBox();
+      const pad = Math.max(Math.max(width, height) * .35, 6);
+      moveCamera([x - pad, y - pad, width + 2 * pad, height + 2 * pad]);
+      mapOverview.hidden = false;
     }
     render();
+  }
+
+  function moveCamera(destination) {
+    cancelAnimationFrame(cameraFrame);
+    const start = map.getAttribute("viewBox").split(/\s+/).map(Number);
+    const draw = values => map.setAttribute("viewBox", values.join(" "));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(destination);
+      return;
+    }
+    let first;
+    function animate(timestamp) {
+      first ??= timestamp;
+      const progress = Math.min((timestamp - first) / 780, 1);
+      const ease = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+      draw(start.map((value, i) => value + (destination[i] - value) * ease));
+      if (progress < 1) cameraFrame = requestAnimationFrame(animate);
+    }
+    cameraFrame = requestAnimationFrame(animate);
+  }
+
+  function showCity() {
+    document.getElementById("driver-map-title").textContent = "NYC taxi zones";
+    mapOverview.hidden = true;
+    moveCamera(cityView);
   }
 
   async function refresh() {
@@ -106,6 +137,13 @@
     try {
       const data = await json("live-zones.json");
       zones = new Map(data.map(zone => [zone.id, zone]));
+      const paths = data.filter(zone => zone.path).map(zone => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", zone.path);
+        mapPaths.set(zone.id, path);
+        return path;
+      });
+      map.replaceChildren(...paths);
       picker.append(...data.sort((a, b) => a.name.localeCompare(b.name))
         .map(zone => new Option(zone.name + " · " + zone.borough, zone.id)));
       render();
@@ -151,6 +189,7 @@
     }, { timeout: 12_000, maximumAge: 30_000 });
   }
   locate.addEventListener("click", locateDriver);
+  mapOverview.addEventListener("click", showCity);
   picker.addEventListener("change", () => {
     locationRequest++;
     locationStatus.textContent = "Taxi zone selected manually.";

@@ -6,8 +6,8 @@
   <title>NYC Uber &amp; Lyft Forecastss for Drivers</title>
   <link rel="manifest" href="driver.webmanifest">
   <link rel="apple-touch-icon" href="driver-192.png">
-  <link rel="stylesheet" href="driver.css?v=2">
-  <script src="driver.js?v=2" defer></script>
+  <link rel="stylesheet" href="driver.css?v=3">
+  <script src="driver.js?v=3" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body>
   <main>
@@ -18,10 +18,13 @@
     <p id="location-status" role="status">Your location stays on this device.</p>
     <label for="driver-zone">Taxi zone</label>
     <select id="driver-zone"><option value="">Choose a zone</option></select>
-    <section id="driver-map-card" aria-labelledby="driver-map-title" hidden>
-      <h2 id="driver-map-title">Selected taxi zone</h2>
-      <svg id="driver-map" role="img" aria-labelledby="driver-map-title"></svg>
-      <button type="button" id="show-driver-forecast" aria-expanded="false" aria-controls="driver-forecast">See forecast</button>
+    <section id="driver-map-card" aria-labelledby="driver-map-title">
+      <div class="driver-map-heading">
+        <h2 id="driver-map-title">NYC taxi zones</h2>
+        <button type="button" id="driver-map-overview" hidden>Show NYC</button>
+      </div>
+      <svg id="driver-map" viewBox="0 0 740 730" role="img" aria-labelledby="driver-map-title"></svg>
+      <button type="button" id="show-driver-forecast" aria-expanded="false" aria-controls="driver-forecast" hidden>See forecast</button>
     </section>
     <section id="driver-forecast" aria-labelledby="zone-title" hidden>
       <h2 id="zone-title">Zone forecast</h2>
