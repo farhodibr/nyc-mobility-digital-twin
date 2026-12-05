@@ -153,29 +153,50 @@ async function loadMap() {
 }
 
 function renderZoneContext(feed, zone, place, rows) {
-  document.querySelector("#live-zone-context-title").textContent = `Weather & events · ${place}`;
-  function setItems(selector, lines) {
-    document.querySelector(selector).replaceChildren(...lines.map(line => {
-      const item = document.createElement("li");
-      item.textContent = line;
-      return item;
-    }));
-  }
+  document.querySelector("#live-context-caption").textContent = `${place} · New York time`;
   const measurements = [
     ["forecast_temperature_f", "°F", 0], ["forecast_rain_in", " in rain", 2],
     ["forecast_snowfall_in", " in snow", 2], ["forecast_wind_speed_mph", " mph wind", 0],
   ];
-  const weather = rows.filter(row => measurements.some(([key]) => Number.isFinite(row[key])));
-  setItems("#live-zone-weather", weather.length ? weather.map(row => {
-    const values = measurements.filter(([key]) => Number.isFinite(row[key]))
-      .map(([key, unit, digits]) => row[key].toFixed(digits) + unit);
-    return `${shortTime.format(new Date(row.target_hour_utc))} · ${values.join(" · ")}`;
-  }) : ["Weather details are unavailable for this forecast issue."]);
   const events = feed.events?.filter(event => event.location_id === zone);
-  setItems("#live-zone-events", events?.length ? events.map(event =>
-    `${event.name}${event.venue ? " at " + event.venue : ""} · ${event.kind} (${event.source}) · Starts ${time.format(new Date(event.start_at_utc))} · ${event.end_label}: ${time.format(new Date(event.end_at_utc))}`
-  ) : [events ? "No covered concerts or home games near these forecast hours in this zone."
-    : "Event details are unavailable for this forecast issue."]);
+  const firstHour = Date.parse(rows[0].target_hour_utc);
+  const lastHour = Date.parse(rows.at(-1).target_hour_utc);
+  const eventHours = new Map();
+  for (const event of events ?? []) {
+    const startHour = Math.floor(Date.parse(event.start_at_utc) / 3600000) * 3600000;
+    const hour = Math.max(firstHour, Math.min(startHour, lastHour));
+    if (!eventHours.has(hour)) eventHours.set(hour, []);
+    eventHours.get(hour).push(event);
+  }
+  document.querySelector("#live-context-note").textContent = events
+    ? (events.length ? "Listings from Ticketmaster and ESPN. Estimated end times can change." : "No covered concerts or home games in this zone for these forecast hours.")
+    : "Event details are unavailable for this forecast issue.";
+  document.querySelector("#live-context-rows").replaceChildren(...rows.map(row => {
+    const tr = document.createElement("tr");
+    const weather = measurements.filter(([key]) => Number.isFinite(row[key]))
+      .map(([key, unit, digits]) => row[key].toFixed(digits) + unit);
+    for (const value of [shortTime.format(new Date(row.target_hour_utc)),
+      Math.round(row.pickup_count).toLocaleString(), weather.join(" · ") || "Unavailable"]) {
+      const cell = tr.insertCell();
+      cell.textContent = value;
+    }
+    const eventCell = tr.insertCell();
+    const listings = eventHours.get(Date.parse(row.target_hour_utc));
+    if (!listings?.length) eventCell.textContent = "—";
+    for (const event of listings ?? []) {
+      const name = document.createElement("strong");
+      name.textContent = event.name;
+      const details = document.createElement("span");
+      details.textContent = [event.venue,
+        `Starts ${time.format(new Date(event.start_at_utc))}`,
+        `${event.end_label}: ${time.format(new Date(event.end_at_utc))}`].filter(Boolean).join(" · ");
+      const listing = document.createElement("div");
+      listing.className = "live-event-listing";
+      listing.append(name, details);
+      eventCell.append(listing);
+    }
+    return tr;
+  }));
 }
 
 function renderForecast() {
@@ -297,6 +318,25 @@ function setDisplayPanel(panel) {
 }
 displayButtons.forEach(button => {
   button.addEventListener("click", () => setDisplayPanel(button.dataset.livePanel));
+});
+const contextToggle = document.querySelector("#live-context-toggle");
+const standardTable = document.querySelector("#live-standard-table");
+const contextTable = document.querySelector("#live-context-table");
+let tableTransition;
+contextToggle.addEventListener("click", () => {
+  const showContext = contextTable.hidden;
+  tableTransition?.cancel();
+  setDisplayPanel("table");
+  contextToggle.setAttribute("aria-pressed", String(showContext));
+  standardTable.hidden = showContext;
+  contextTable.hidden = !showContext;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const visible = showContext ? contextTable : standardTable;
+    tableTransition = visible.animate([
+      { opacity: 0, transform: `translateX(${showContext ? 18 : -18}px)` },
+      { opacity: 1, transform: "translateX(0)" },
+    ], { duration: 340, easing: "cubic-bezier(.2,.75,.25,1)" });
+  }
 });
 document.querySelectorAll("[data-live-dialog]").forEach(button => {
   button.addEventListener("click", () => document.getElementById(button.dataset.liveDialog).showModal());
