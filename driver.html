@@ -6,8 +6,8 @@
   <title>NYC Uber &amp; Lyft Forecastss for Drivers</title>
   <link rel="manifest" href="driver.webmanifest">
   <link rel="apple-touch-icon" href="driver-192.png">
-  <link rel="stylesheet" href="driver.css?v=3">
-  <script src="driver.js?v=4" defer></script>
+  <link rel="stylesheet" href="driver.css?v=4">
+  <script src="driver.js?v=5" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body>
   <main>
@@ -34,6 +34,22 @@
         <thead><tr><th scope="col">Hour</th><th scope="col">Expected pickups</th></tr></thead>
         <tbody id="driver-predictions"></tbody>
       </table>
+    </section>
+    <button type="button" id="show-driver-rankings" aria-expanded="false" aria-controls="driver-rankings">Find busy zones</button>
+    <section id="driver-rankings" aria-labelledby="driver-rank-title" hidden>
+      <h2 id="driver-rank-title">Where are pickups busier?</h2>
+      <div class="driver-rank-controls">
+        <div><label for="driver-rank-hour">Forecast hour</label><select id="driver-rank-hour"></select></div>
+        <div><label for="driver-rank-scope">Search area</label>
+          <select id="driver-rank-scope">
+            <option value="nearby">Better nearby · within 3 mi</option>
+            <option value="citywide">Busiest across NYC</option>
+          </select>
+        </div>
+      </div>
+      <p id="driver-rank-status" role="status"></p>
+      <ol id="driver-rank-results"></ol>
+      <p class="driver-note">Estimates are zone-wide. Distance is straight-line. Navigation opens a point inside the zone; it is not a designated pickup or waiting spot.</p>
     </section>
   </main>
 <footer class="site-capstone-credit" aria-label="Capstone project credits">

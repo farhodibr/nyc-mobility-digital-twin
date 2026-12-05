@@ -21,3 +21,11 @@ table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums;
 caption { text-align:left; padding:.3rem 0; color:#4d6558; }
 th,td { padding:.48rem .24rem; border-bottom:1px solid #e1e9e0; text-align:right; }
 th:first-child,td:first-child { text-align:left; }
+#show-driver-rankings { margin-top:.75rem; background:#e8f1ed; color:#153f38; border:1px solid #9eb6a8; }
+.driver-rank-controls { display:grid; gap:.5rem; margin-top:.65rem; }
+.driver-rank-controls select { min-height:2.7rem; }
+#driver-rank-results { padding-inline-start:1.5rem; }
+#driver-rank-results li { padding:.5rem 0; border-bottom:1px solid #e1e9e0; }
+#driver-rank-results strong, #driver-rank-results span { display:block; }
+#driver-rank-results span, .driver-note { color:#4d6558; font-size:.86rem; }
+#driver-rank-results a { display:inline-block; padding:.45rem .5rem .35rem 0; }

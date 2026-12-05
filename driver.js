@@ -9,6 +9,13 @@
   const mapOverview = document.getElementById("driver-map-overview");
   const forecast = document.getElementById("driver-forecast");
   const showForecast = document.getElementById("show-driver-forecast");
+  const rankings = document.getElementById("driver-rankings");
+  const showRankings = document.getElementById("show-driver-rankings");
+  const rankHour = document.getElementById("driver-rank-hour");
+  const rankScope = document.getElementById("driver-rank-scope");
+  const rankStatus = document.getElementById("driver-rank-status");
+  const rankResults = document.getElementById("driver-rank-results");
+  const hour = 3_600_000;
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
   });
@@ -16,6 +23,7 @@
   let zones = new Map();
   let geometry;
   let locationRequest = 0;
+  let driverPosition;
   const cityView = [0, 0, 740, 730];
   const mapPaths = new Map();
   let cameraFrame;
@@ -40,6 +48,99 @@
     return boundaries.find(zone => zone.polygons.some(([outer, ...holes]) =>
       inRing(longitude, latitude, outer) && !holes.some(hole => inRing(longitude, latitude, hole)),
     ))?.id;
+  }
+
+  function milesBetween(a, b) {
+    const radians = Math.PI / 180;
+    const halfLat = (b.latitude - a.latitude) * radians / 2;
+    const halfLon = (b.longitude - a.longitude) * radians / 2;
+    const squared = Math.sin(halfLat) ** 2 + Math.cos(a.latitude * radians) *
+      Math.cos(b.latitude * radians) * Math.sin(halfLon) ** 2;
+    return 3959 * 2 * Math.asin(Math.min(1, Math.sqrt(squared)));
+  }
+
+  function rankCard({ zone, pickups, distance }, baseline) {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = zone.name + " · " + zone.borough;
+    const details = document.createElement("p");
+    const delta = baseline == null ? "" : ` · ${Math.abs(pickups - baseline)} ${pickups >= baseline ? "more" : "fewer"} than selected zone`;
+    details.textContent = `${pickups.toLocaleString()} expected pickups` +
+      (distance == null ? "" : ` · ${distance.toFixed(1)} mi away`) + (pickups === baseline ? " · Same as selected zone" : delta);
+    const links = document.createElement("div");
+    links.className = "driver-nav-links";
+    const coordinates = `${zone.latitude},${zone.longitude}`;
+    for (const [label, url] of [
+      ["Google Maps", `https://www.google.com/maps/dir/?api=1&destination=${coordinates}&travelmode=driving&dir_action=navigate`],
+      ["Waze", `https://waze.com/ul?ll=${coordinates}&navigate=yes`],
+    ]) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = label;
+      link.setAttribute("aria-label", `Navigate to ${zone.name} with ${label}`);
+      links.append(link);
+    }
+    item.append(title, details, links);
+    return item;
+  }
+
+  function renderRankings() {
+    if (rankings.hidden) return;
+    rankResults.replaceChildren();
+    const zone = zones.get(Number(picker.value));
+    const origin = driverPosition ?? zone;
+    const canCompare = Number.isFinite(origin?.latitude);
+    rankScope.options[0].disabled = !canCompare;
+    if (!canCompare) rankScope.value = "citywide";
+
+    const now = Date.now();
+    const rows = (feed?.forecasts ?? []).filter(row =>
+      Number.isFinite(row.pickup_count) && Date.parse(row.target_hour_utc) + hour > now);
+    const hours = [...new Set(rows.map(row => row.target_hour_utc))].sort((a, b) => Date.parse(a) - Date.parse(b));
+    const selectedHour = rankHour.value;
+    rankHour.replaceChildren(...hours.map(value => new Option(time.format(new Date(value)) + " ET", value)));
+    if (hours.includes(selectedHour)) rankHour.value = selectedHour;
+    rankHour.disabled = !hours.length;
+    if (!hours.length || !zones.size) {
+      rankStatus.textContent = feed && zones.size ? "This forecast has no remaining hours." : "Waiting for forecast and taxi zone data.";
+      return;
+    }
+
+    const target = Date.parse(rankHour.value);
+    const current = rows.filter(row => row.target_hour_utc === rankHour.value);
+    const own = current.find(row => row.location_id === zone?.id);
+    const next = rows.find(row => row.location_id === zone?.id && Date.parse(row.target_hour_utc) === target + hour);
+    const baseline = own && Math.round(own.pickup_count);
+    const notes = [];
+    if (now - Date.parse(feed.issued_at_utc) > 90 * 60_000) notes.push("This forecast may be stale.");
+    if (own) {
+      notes.push(`${zone.name} has ${baseline.toLocaleString()} expected pickups this hour.`);
+      if (next) {
+        const change = Math.round(next.pickup_count) - baseline;
+        notes.push(change ? `Demand is forecast to ${change > 0 ? "rise" : "fall"} by ${Math.abs(change).toLocaleString()} pickups next hour.`
+          : "Expected pickups hold steady next hour.");
+      }
+    } else if (zone) {
+      notes.push(`No forecast for ${zone.name} this hour. Choose another zone to compare.`);
+    }
+    if (canCompare) notes.push(driverPosition ? "Distances are from your location." : "Distances use a point inside the selected zone.");
+
+    const nearby = rankScope.value === "nearby";
+    const candidates = current.map(row => {
+      const destination = zones.get(row.location_id);
+      if (!Number.isFinite(destination?.latitude)) return null;
+      return {
+        zone: destination,
+        pickups: Math.round(row.pickup_count),
+        distance: canCompare ? milesBetween(origin, destination) : null,
+      };
+    }).filter(candidate => candidate && (!nearby ||
+      (own && candidate.zone.id !== zone.id && candidate.distance <= 3 && candidate.pickups > baseline)));
+    candidates.sort((a, b) => b.pickups - a.pickups || (a.distance ?? 0) - (b.distance ?? 0));
+    if (!candidates.length && nearby && own) notes.push("No zones within 3 mi have more expected pickups this hour.");
+    if (!nearby && !canCompare) notes.push("Choose a taxi zone to compare nearby demand.");
+    rankStatus.textContent = notes.join(" ");
+    rankResults.replaceChildren(...candidates.slice(0, 6).map(candidate => rankCard(candidate, baseline)));
   }
 
   function render() {
@@ -80,6 +181,7 @@
     map.querySelector(".selected")?.classList.remove("selected");
     if (!zone) {
       showCity();
+      renderRankings();
       return;
     }
     document.getElementById("driver-map-title").textContent = zone.name + " · " + zone.borough;
@@ -91,6 +193,7 @@
       mapOverview.hidden = false;
     }
     render();
+    renderRankings();
   }
 
   function moveCamera(destination) {
@@ -126,6 +229,7 @@
       }
       feed = next;
       render();
+      renderRankings();
     } catch {
       status.textContent = feed ? "Could not refresh. Last issue: " + time.format(new Date(feed.issued_at_utc)) + " ET."
         : "The live forecast is temporarily unavailable.";
@@ -146,6 +250,7 @@
       picker.append(...data.sort((a, b) => a.name.localeCompare(b.name))
         .map(zone => new Option(zone.name + " · " + zone.borough, zone.id)));
       render();
+      renderRankings();
     } catch {
       locationStatus.textContent = "Taxi zone names are temporarily unavailable.";
       locate.disabled = true;
@@ -168,9 +273,13 @@
         const id = findZone(coords.longitude, coords.latitude, boundaries);
         const zone = zones.get(id);
         if (!zone) {
+          driverPosition = undefined;
+          renderRankings();
           locationStatus.textContent = "Your location is outside the supported taxi zones. Choose a zone to explore.";
           return;
         }
+        driverPosition = { latitude: coords.latitude, longitude: coords.longitude };
+        if (!picker.value) rankScope.value = "nearby";
         picker.value = String(id);
         locationStatus.textContent = "Location matched to " + zone.name + ".";
         selectZone(zone);
@@ -191,8 +300,22 @@
   mapOverview.addEventListener("click", showCity);
   picker.addEventListener("change", () => {
     locationRequest++;
+    driverPosition = undefined;
+    if (rankScope.options[0].disabled) rankScope.value = "nearby";
     locationStatus.textContent = "Taxi zone selected manually.";
     selectZone(zones.get(Number(picker.value)));
+  });
+  rankHour.addEventListener("change", renderRankings);
+  rankScope.addEventListener("change", renderRankings);
+  showRankings.addEventListener("click", () => {
+    const open = rankings.hidden;
+    rankings.hidden = !open;
+    showRankings.textContent = open ? "Hide busy zones" : "Find busy zones";
+    showRankings.setAttribute("aria-expanded", String(open));
+    if (open) {
+      renderRankings();
+      rankings.scrollIntoView({ block: "nearest" });
+    }
   });
   showForecast.addEventListener("click", () => {
     const open = forecast.hidden;
