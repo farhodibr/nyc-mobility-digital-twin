@@ -47,7 +47,10 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-dashboard td { font-variant-numeric: tabular-nums; }
 .live-standalone-actions { display:flex; gap:.6rem; margin:0 0 .8rem; }
 .live-panel-picker { display:none; }
-.live-dashboard :is(dialog button, .live-standalone-actions button) { border:1px solid #c8d8cc; background:#f5f8f2; color:#153f38; border-radius:.4rem; padding:.45rem .65rem; font:inherit; cursor:pointer; }
+.live-dashboard :is(dialog button, .live-standalone-actions button, .live-context-button) { border:1px solid #c8d8cc; background:#f5f8f2; color:#153f38; border-radius:.4rem; padding:.45rem .65rem; font:inherit; cursor:pointer; }
+.live-context-button { margin-bottom:.5rem; }
+#live-zone-context ul { padding-inline-start:1.25rem; }
+#live-zone-context li + li { margin-top:.4rem; }
 .live-dashboard dialog { max-width:min(34rem,calc(100% - 2rem)); color:#153f38; border:1px solid #c8d8cc; border-radius:.75rem; padding:1.25rem; }
 .live-dashboard dialog::backdrop { background:#153f3870; }
 .live-dashboard dialog h2 { margin:.2rem 0 .5rem; }
