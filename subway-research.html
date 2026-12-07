@@ -21,13 +21,13 @@
       <div>
         <h1>When the L train stopped, did Uber and Lyft pickups rise?</h1>
         <p>On May 20, 2025, westbound L service was disrupted between Myrtle–Wyckoff and Bedford Avenue. In Bushwick North, Uber and Lyft completed an average of 268.5 pickups per hour during the measured disruption. How much of that would have happened on a normal morning?</p>
-        <p>Across 163 matched incidents, we estimated <strong>18.06 additional completed pickups per hour</strong> during selected weekday daytime service-loss windows.</p>
+        <p>Using comparison zones drawn from across the city, we estimated <strong>17.01 additional completed pickups per hour</strong> during selected weekday daytime service-loss windows across 170 matched incidents.</p>
       </div>
       <div class="research-finding">
         <span>Estimated increase</span>
-        <strong>+18.06</strong>
+        <strong>+17.01</strong>
         <span>completed pickups per hour</span>
-        <dl><dt>95% confidence interval</dt><dd>12.06 to 24.05</dd><dt>Matched sample</dt><dd>368 episode–zone pairs</dd></dl>
+        <dl><dt>95% confidence interval</dt><dd>11.30 to 22.72</dd><dt>Matched sample</dt><dd>412 episode–zone pairs</dd></dl>
       </div>
     </div>
     <ol class="research-story" aria-label="How the study answered the question">
@@ -45,14 +45,14 @@
       <p>For the causal analysis, we kept spells of at least four consecutive loss bins that included a full clock hour. A clock hour qualified with at least 45 minutes of overlap with that spell. A 10:15 a.m.–12:15 p.m. spell therefore contributes the 10 and 11 a.m. hours, subject to the other eligibility rules.</p>
       <details>
         <summary>How we chose baseline hours and comparison zones</summary>
-        <p>The baseline was the three complete hours before the earlier of the first alert or first measured exposure in the affected zone. We compared the affected zone with up to three zones in the same borough. We ranked eligible candidates by similarity in hourly pickups over the preceding eight weeks and required clean coverage through the event window. Zones sharing a station complex, zones with recorded exposure, and hours with uncertain service data were excluded from the comparison when applicable.</p>
-        <p>Historical matching retained 370 of 679 candidate episode–zone pairs. Two more lacked a historical weekday–hour combination needed for adjustment, leaving 368 pairs for the main regression.</p>
+        <p>The baseline was the three complete hours before the earlier of the first alert or first measured exposure in the affected zone. We compared the affected zone with up to three zones drawn from eligible taxi zones across the city. We ranked eligible candidates by similarity in hourly pickups over the preceding eight weeks and required clean coverage through the event window. Zones sharing a station complex, zones with recorded exposure, and hours with uncertain service data were excluded from the comparison when applicable.</p>
+        <p>Historical matching retained 417 of 679 candidate episode–zone pairs. Five more lacked a historical weekday–hour combination needed for adjustment, leaving 412 pairs for the main regression.</p>
       </details>
     </section>
 
     <section aria-labelledby="did">
       <h2 id="did">Subtract the increase we would expect anyway</h2>
-      <p>Imagine pickups rise by 50 in the affected zone. Nearby comparison zones might also get busier at the same time. If they rise by 20, the affected zone’s extra change is 30. That subtraction is the idea behind <strong>difference-in-differences</strong>.</p>
+      <p>Imagine pickups rise by 50 in the affected zone. Comparison zones might also get busier at the same time. If they rise by 20, the affected zone’s extra change is 30. That subtraction is the idea behind <strong>difference-in-differences</strong>.</p>
       <div class="table-scroll">
         <table>
           <caption>Illustrative example in pickups per hour</caption>
@@ -70,7 +70,7 @@
         </div>
         <p>Change in the affected zone − change in the comparison zones</p>
       </figure>
-      <p>In the actual matched data, affected zones gained <strong>45.35</strong> pickups per hour and comparisons gained <strong>28.02</strong>. The raw difference was <strong>17.33</strong> pickups per hour.</p>
+      <p>In the actual matched data, affected zones gained <strong>43.00</strong> pickups per hour and comparisons gained <strong>24.51</strong>. The raw difference was <strong>18.49</strong> pickups per hour.</p>
     </section>
 
     <section aria-labelledby="regression">
@@ -99,7 +99,7 @@
           <dt>W<sub>it</sub><sup>⊤</sup>γ</dt><dd>Fitted weather adjustment for the affected and comparison zones</dd>
           <dt>ε<sub>it</sub></dt><dd>Variation the model leaves unexplained</dd>
         </dl>
-        <p><strong>β is the answer.</strong> It measures the estimated change in the adjusted gap during disruption hours after accounting for weather. We estimate it at <strong>18.06 pickups per hour</strong>.</p>
+        <p><strong>β is the answer.</strong> It measures the estimated change in the adjusted gap during disruption hours after accounting for weather. We estimate it at <strong>17.01 pickups per hour</strong>.</p>
       </figure>
       </details>
       <details>
@@ -109,23 +109,23 @@
       </details>
       <details>
         <summary>Where did holidays, sports, and concerts enter?</summary>
-        <p>Official holidays were excluded from eligible treatment hours. The main regression used the historical weekday–hour adjustment and four weather variables. In a separate sensitivity check, each affected zone’s own history provided the comparison, with weather plus unofficial holiday, sports, and concert indicators. That estimate was 14.81 pickups per hour (95% CI 7.94–21.68).</p>
+        <p>Official holidays were excluded from eligible treatment hours. The main regression used the historical weekday–hour adjustment and four weather variables. In a separate sensitivity check, each affected zone’s own history provided the comparison, with weather plus unofficial holiday, sports, and concert indicators. That estimate was 14.26 pickups per hour (95% CI 7.99–20.52).</p>
       </details>
     </section>
 
     <section aria-labelledby="results">
       <h2 id="results">The increase held up across several checks</h2>
-      <p>The main estimate was about <strong>18 extra pickups per hour</strong> in affected zones during the studied weekday daytime disruptions. Estimates across the four methods ranged from about <strong>15 to 18</strong>. Brooklyn and Queens showed increases in both the matched and same-zone approaches. Manhattan’s estimate is less certain because its interval includes zero.</p>
+      <p>The main estimate was about <strong>17 extra pickups per hour</strong> in affected zones during the studied weekday daytime disruptions. Estimates across the four methods ranged from about <strong>14 to 18.5</strong>. Brooklyn and Queens showed increases in both the matched and same-zone approaches. Manhattan’s estimate is less certain because its interval includes zero.</p>
       <details><summary>See the four estimates</summary>
       <div class="table-scroll">
         <table>
           <caption>Estimated pickups per hour across the main specifications</caption>
           <thead><tr><th scope="col">Model</th><th scope="col">Estimate</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Raw matched difference-in-differences</th><td>17.33</td></tr>
-            <tr><th scope="row">After weekday–hour adjustment</th><td>18.40</td></tr>
-            <tr class="research-primary"><th scope="row">After weekday–hour and weather adjustments</th><td>18.06</td></tr>
-            <tr><th scope="row">Separate check using the affected zone’s history</th><td>14.81</td></tr>
+            <tr><th scope="row">Raw matched difference-in-differences</th><td>18.49</td></tr>
+            <tr><th scope="row">After weekday–hour adjustment</th><td>16.49</td></tr>
+            <tr class="research-primary"><th scope="row">After weekday–hour and weather adjustments</th><td>17.01</td></tr>
+            <tr><th scope="row">Separate check using the affected zone’s history</th><td>14.26</td></tr>
           </tbody>
         </table>
       </div>
@@ -133,18 +133,18 @@
       <figure class="research-forest">
         <figcaption>Estimated additional pickups per hour by borough</figcaption>
         <p>Dots show estimates. Lines show 95% confidence intervals. The dashed marker shows zero.</p>
-        <div class="research-forest-row"><strong>Brooklyn</strong><span class="research-forest-track" aria-hidden="true" style="--lower:42.45%;--point:67.775%;--upper:93.1%"></span><span>22.11 [11.98, 32.24]</span></div>
-        <div class="research-forest-row"><strong>Queens</strong><span class="research-forest-track" aria-hidden="true" style="--lower:30.525%;--point:61.825%;--upper:93.1%"></span><span>19.73 [7.21, 32.24]</span></div>
-        <div class="research-forest-row"><strong>Bronx</strong><span class="research-forest-track" aria-hidden="true" style="--lower:19.525%;--point:43.55%;--upper:67.575%"></span><span>12.42 [2.81, 22.03]</span></div>
-        <div class="research-forest-row"><strong>Manhattan</strong><span class="research-forest-track" aria-hidden="true" style="--lower:9.525%;--point:38.025%;--upper:66.55%"></span><span>10.21 [−1.19, 21.62]</span></div>
+        <div class="research-forest-row"><strong>Brooklyn</strong><span class="research-forest-track" aria-hidden="true" style="--lower:43.675%;--point:65.45%;--upper:87.25%"></span><span>21.18 [12.47, 29.90]</span></div>
+        <div class="research-forest-row"><strong>Queens</strong><span class="research-forest-track" aria-hidden="true" style="--lower:19.925%;--point:51.55%;--upper:83.175%"></span><span>15.62 [2.97, 28.27]</span></div>
+        <div class="research-forest-row"><strong>Bronx</strong><span class="research-forest-track" aria-hidden="true" style="--lower:15.95%;--point:43.3%;--upper:70.625%"></span><span>12.32 [1.38, 23.25]</span></div>
+        <div class="research-forest-row"><strong>Manhattan</strong><span class="research-forest-track" aria-hidden="true" style="--lower:12.2%;--point:40.875%;--upper:69.55%"></span><span>11.35 [−0.12, 22.82]</span></div>
       </figure>
       <p>Separate intervals do not directly test differences between boroughs. The trip records also don’t tell us which riders switched from the subway.</p>
       <details>
         <summary>How we checked timing, placebos, and spillovers</summary>
         <ul>
           <li><strong>Before the disruption.</strong> In the balanced event study, the pre-event estimates were close to zero and their intervals included zero.</li>
-          <li><strong>Other clean dates.</strong> On the same 338 pairs, the estimated increase was 18.02 in the real windows and 1.62 in the placebo windows.</li>
-          <li><strong>Nearby comparison zones.</strong> On a common sample, dropping nearly adjacent comparison zones changed the estimate from 18.21 to 18.08.</li>
+          <li><strong>Other clean dates.</strong> On the 369 pairs with placebo dates, the estimated increase was 16.89 in the real windows and 0.37 in the placebo windows.</li>
+          <li><strong>Nearby comparison zones.</strong> On a common sample, dropping nearly adjacent comparison zones changed the estimate from 17.01 to 17.04.</li>
         </ul>
         <p>The causal interpretation depends on the adjusted gap moving similarly without service loss. These checks help assess that assumption. Unmeasured local shocks, spillovers, and errors in measuring service can still affect the result.</p>
       </details>
@@ -152,18 +152,18 @@
 
     <section aria-labelledby="incident">
       <h2 id="incident">Return to that morning on the L</h2>
-      <p>During incident 201488, Bushwick North recorded an average of <strong>268.5 completed Uber and Lyft pickups per hour</strong>. Ridgewood averaged <strong>129</strong>. Using similar taxi zones as a comparison, the study estimated <strong>165.46 additional pickups per hour in Bushwick North</strong> and <strong>5.53 in Ridgewood</strong>.</p>
-      <p>That was an unusually large estimate for Bushwick North. To see how much one event mattered, we dropped each incident in turn and recalculated the study average. It stayed between <strong>16.94 and 18.77 additional pickups per hour</strong>.</p>
+      <p>During incident 201488, Bushwick North recorded an average of <strong>268.5 completed Uber and Lyft pickups per hour</strong>. Ridgewood averaged <strong>129</strong>. Using similar taxi zones as a comparison, the study estimated <strong>163.24 additional pickups per hour in Bushwick North</strong> and <strong>12.11 in Ridgewood</strong>.</p>
+      <p>That was an unusually large estimate for Bushwick North. To see how much one event mattered, we dropped each incident in turn and recalculated the study average. It stayed between <strong>16.02 and 17.64 additional pickups per hour</strong>.</p>
       <p>The data combine completed Uber and Lyft pickups. They do not tell us which passengers switched from the subway.</p>
       <div class="research-links">
         <a href="#disruption-explorer">Explore incident 201488</a>
-        <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the causal analysis notebook</a>
+        <a href="https://github.com/farhodibr/nyc-mobility-digital-twin/blob/main/notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb">Read the original same-borough analysis notebook</a>
       </div>
     </section>
 
     <section id="disruption-explorer" aria-labelledby="disruption-title">
       <h2 id="disruption-title">Explore a subway disruption</h2>
-      <p>Search the 163 incidents with matched pickup estimates by incident ID, date, station, or taxi zone. Times are shown in New York time.</p>
+      <p>Search the 170 incidents with matched pickup estimates by incident ID, date, station, or taxi zone. Times are shown in New York time.</p>
       <div class="disruption-controls">
         <label for="disruption-search">Find an incident <input id="disruption-search" type="search" placeholder="Example: 201488 or Jefferson St" disabled></label>
         <label for="disruption-select">Choose a result <select id="disruption-select" disabled></select></label>
