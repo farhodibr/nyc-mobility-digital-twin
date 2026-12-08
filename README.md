@@ -1,10 +1,17 @@
-# NYC Mobility Digital Twin
+# Forecasting Uber and Lyft Ride Counts in NYC and Estimating the Impact of Subway Disruptions
 
 I started this project with a question. How much can I tell about ride pickups in New York City before the next hour begins? I wanted to see how far past pickup counts could get me, and when weather, events, or location might help. I also wanted to look at a related question. What happens to pickups near a subway disruption when trains actually stop serving a station?
 
 I originally called what I was forecasting ride demand. I hadn't accounted for someone who sees a high fare or a longer wait than they expected and decides against taking the ride. A completed-trip record can't tell me how many people made that choice. I call my target **completed pickups** because that's what I can count.
 
 This is my CUNY SPS MS in Data Science capstone project. I built an hourly forecasting pipeline for NYC taxi zones and a separate causal analysis of measured subway service loss. The July replay is where I put the forecasts, the actual pickup counts, and the timing of those counts together.
+
+## Ask the capstone assistant
+
+The website includes an assistant for this project. On the live dashboard, it can look up pickup counts, median wait, base fare rates, and covered concerts and home games from the selected forecast issue. Ask for a zone and hour, a six-hour chart, or a comparison between zones. The project guide can explain model experiments and subway research and look up matched incidents. The assistant is intended for capstone questions.
+
+- [Open the live dashboard](https://farhodibr.github.io/nyc-mobility-digital-twin/forecast.html#live-forecast)
+- [Open the project guide](https://farhodibr.github.io/nyc-mobility-digital-twin/assistant.html)
 
 ## What I found
 
