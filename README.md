@@ -10,11 +10,11 @@ This is my CUNY SPS MS in Data Science capstone project. I built an hourly forec
 
 - **Pickup forecasting.** In the September 2026 replay, XGBoost with Tweedie loss and weekly MSTL reduced MAE from **19.03 to 14.11 pickups** against repeating last week. In a separate September backtest, the live-input model used prior-year seasonality and omitted recent pickup counts. Its MAE was **15.56 pickups**.
 - **Wait and fare.** In the September live-input backtest, trip-weighted MAE was **42 seconds** for the hourly median pickup wait, **$0.49 per mile**, and **$0.090 per minute** for the hourly base fare rates.
-- **Subway disruptions.** With comparison zones drawn from across NYC, the estimated change was **17.01 additional completed pickups per affected zone-hour** during qualifying service loss (95% confidence interval **11.30 to 22.72**, **412 incident–zone pairs from 170 incidents**). The original same-borough analysis estimated **18.06**.
+- **NYC Subway disruptions effect on FHV rides.** With comparison zones drawn from across NYC, the estimated change was **17.01 additional completed pickups per affected zone-hour** during qualifying service loss (95% confidence interval **11.30 to 22.72**, **412 incident–zone pairs from 170 incidents**). The original same-borough analysis estimated **18.06**.
 
 ## Explore the project
 
-The live dashboard shows six hours of pickup, wait, and fare forecasts. The driver page lets you compare expected pickup activity across taxi zones. The historical replay reveals recorded outcomes as its clock advances.
+The live dashboard shows six hours of pickup, wait, and fare forecasts. The driver page lets you compare expected pickup activity across taxi zones, and the page can be converted into the phone app. The historical replay reveals recorded outcomes as its clock advances.
 
 - [Forecast dashboard and historical replay](https://farhodibr.github.io/nyc-mobility-digital-twin/forecast.html)
 - [Driver’s page](https://farhodibr.github.io/nyc-mobility-digital-twin/driver.html)
