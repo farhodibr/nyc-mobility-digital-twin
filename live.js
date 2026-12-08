@@ -358,10 +358,14 @@ let previousQuestion = {};
 function answerLive(question) {
   const words = question.toLowerCase().trim();
   const text = normalize(words);
+  const asksEvents = /\b(events?|concerts?|games?)\b/.test(words)
+    && !/\b(models?|features?|train(?:ing|ed)?|inputs?)\b/.test(words);
+  if (/\b(data engineering|data pipeline|experiments?|mstl|tweedie|subway|causal|databricks|baseline)\b/.test(words)
+      && !asksEvents) return null;
   if (/\b(actuals?|observed|delay|limitations?|accuracy|accurate)\b/.test(words)) {
     return { answer: "We can check those predictions once NYC TLC publishes the matching trip records. The forecasts refresh hourly, but TLC typically publishes completed trips about two months later. Our replay shows what a comparison looks like once those actuals are available." };
   }
-  if (/\b(model|models|train|trained|inputs|features|weather|sports|concerts)\b/.test(words)) {
+  if (!asksEvents && /\b(model|models|train|trained|inputs|features|weather|sports|concerts)\b/.test(words)) {
     return { answer: "Pickups use an XGBoost Tweedie model with daily and weekly patterns from the same period last year. Separate XGBoost models predict median wait and base fare per mile and minute. They use the zone, calendar, weather forecasts, and scheduled sports and concerts." };
   }
   if (/\b(previous|earlier|older) (forecasts?|issues?)\b/.test(words) && /\b(where|how|find|open)\b/.test(words)) {
@@ -389,6 +393,18 @@ function answerLive(question) {
   const zone = namedZone?.id ?? (zoneId ? Number(zoneId[1]) : followup && previousQuestion.zone
     ? previousQuestion.zone : Number(zoneSelect.value));
   const name = zoneDetails.get(zone)?.name ?? "taxi zone " + zone;
+  if (asksEvents) {
+    if (!Array.isArray(currentFeed.events)) {
+      return { answer: "Event listings are unavailable for this forecast issue." };
+    }
+    const events = currentFeed.events.filter(event => (namedZone || zoneId || /\b(?:this|selected|my) zone\b/.test(words))
+      ? event.location_id === zone : true);
+    if (!events.length) return { answer: "This forecast issue has no covered concerts or home games for that selection." };
+    const listed = events.slice(0, 8).map(event =>
+      `${event.name} at ${event.venue} starts ${time.format(new Date(event.start_at_utc))} New York time`);
+    return { answer: `This forecast issue lists ${listed.join(". ")}.${events.length > listed.length
+      ? " Ask about a taxi zone to narrow the list." : ""}` };
+  }
   const rows = currentFeed.forecasts.filter(row => row.location_id === zone)
     .sort((a, b) => a.forecast_horizon - b.forecast_horizon);
   if (!rows.length) return { answer: "I don’t have forecast rows for that taxi zone. Try one shown on the map." };
