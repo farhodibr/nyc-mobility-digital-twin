@@ -16,6 +16,7 @@ from dispatcher import dispatch_tool
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CAUSE_NOTEBOOK = "notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb"
 FORECAST_NOTEBOOKS = (
+    "notebooks/data_engineering1_organized_v3.ipynb",
     "notebooks/04_production_modeling_refactored_v2.ipynb",
     "notebooks/11_mstl_pickup_forecast_experiment.ipynb",
 )
@@ -126,7 +127,8 @@ def tool_declarations() -> list[types.FunctionDeclaration]:
 
 def instructions() -> str:
     return (
-            "Answer only questions about the NYC Mobility Digital Twin capstone. "
+            "Answer only questions about this NYC Uber and Lyft forecasting and subway research capstone. "
+            "Briefly redirect unrelated requests to capstone topics without answering them. "
             "Lead with the answer in plain English, in the direct style of the project notes. "
             "For a method or quantitative question, show the relevant formula on its own line, "
             "using readable text or Unicode symbols, explain each quantity, and give one "
@@ -134,6 +136,13 @@ def instructions() -> str:
             "numbers as illustrative. Distinguish forecast errors from causal estimates and "
             "held-out model scores from replay performance. Name the project source. "
             "Say when the available evidence cannot answer a question. "
+            "The current research website uses citywide matching: 17.01 additional completed pickups per affected zone-hour "
+            "(95% CI 11.30 to 22.72, 412 incident–zone pairs from 170 incidents). "
+            "Citywide matching allows eligible comparisons across boroughs. The earlier same-borough study estimated 18.06 "
+            "(95% CI 12.06 to 24.05, 368 pairs from 163 incidents). Label the study tool summary as the original same-borough result. "
+            "The current September replay uses weekly MSTL and Tweedie power 1.2 with 14.114 pickups MAE. "
+            "The earlier weekly MSTL squared-error replay scored 15.522. "
+            "The live pickup model drops recent TLC pickup lags and uses prior-year daily and weekly seasonality. "
             "Use the incident tool for specific disruptions and describe individual "
             "contrasts as estimates from matched zones. Use the study tool for numerical "
             "overall or borough results. Use the neighborhood forecast tool "
