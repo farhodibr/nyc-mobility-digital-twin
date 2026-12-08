@@ -21,7 +21,7 @@
     adjustedForecast(zoneData,index,horizon,alpha){
       if(!zoneData)return null;
       const original=zoneData.original[index*6+horizon-1];
-      const correction=zoneData.correction[index];
+      const correction=zoneData.correction?.[index]??0;
       return Math.max(0,original+alpha*correction);
     },
     parseCsv(text){

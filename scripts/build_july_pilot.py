@@ -59,8 +59,12 @@ def notebook_definitions():
     return literals, namespace
 
 
-def event_keys(definitions, functions):
+def event_keys(
+    definitions, functions, *, sports_start='2026-05-01', sports_end='2026-08-02',
+):
     sports = set()
+    first = pd.Timestamp(sports_start, tz='America/New_York')
+    end_exclusive = pd.Timestamp(sports_end, tz='America/New_York')
     for name, info in definitions['team_zone_map'].items():
         safe = name.lower().replace(' ', '_')
         for file in sorted((ROOT / 'data/external/events').glob(f'{safe}_*_schedule.json')):
@@ -71,7 +75,7 @@ def event_keys(definitions, functions):
                 if str(home['id']) != str(info['team_id']):
                     continue
                 start = pd.Timestamp(event['date']).tz_convert('America/New_York')
-                if not pd.Timestamp('2026-05-01', tz='America/New_York') <= start < pd.Timestamp('2026-08-02', tz='America/New_York'):
+                if not first <= start < end_exclusive:
                     continue
                 end = start + functions['estimate_game_duration'](info['sport'], start)
                 for hour in functions['get_affected_hours'](end, end + pd.Timedelta(hours=1)):

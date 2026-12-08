@@ -4,43 +4,58 @@ I started this project with a question. How much can I tell about ride pickups i
 
 I originally called what I was forecasting ride demand. I hadn't accounted for someone who sees a high fare or a longer wait than they expected and decides against taking the ride. A completed-trip record can't tell me how many people made that choice. I call my target **completed pickups** because that's what I can count.
 
-This is my CUNY SPS MS in Data Science capstone project. I built an hourly forecasting pipeline for NYC taxi zones and a separate causal analysis of measured subway service loss. The July replay is where I put the forecasts, the actual pickup counts, and the timing of those counts together.
-
-## Ask the capstone assistant
-
-The website includes an assistant for this project. On the live dashboard, it can look up pickup counts, median wait, base fare rates, and covered concerts and home games from the selected forecast issue. Ask for a zone and hour, a six-hour chart, or a comparison between zones. The project guide can explain model experiments and subway research and look up matched incidents. The assistant is intended for capstone questions.
-
-- [Open the live dashboard](https://farhodibr.github.io/nyc-mobility-digital-twin/forecast.html#live-forecast)
-- [Open the project guide](https://farhodibr.github.io/nyc-mobility-digital-twin/assistant.html)
+This is my CUNY SPS MS in Data Science capstone project. I built an hourly forecasting pipeline for NYC taxi zones and a separate causal analysis of measured subway service loss. The website shows live and previous forecasts, a historical replay, a driver view for comparing expected pickups across zones, and the subway research.
 
 ## What I found
 
-- **Forecasting.** My XGBoost model predicts pickups for every taxi zone one to six hours ahead. On April–June 2026, which the model never saw during tuning, RMSE is **25.06** against **34.92** for just repeating last week, and MAE drops from **18.00 to 13.11** pickups. It still forecasts busy hours too low, by about 2 pickups per forecast on average, and airports have the largest misses.
-- **Subway disruptions.** When trains stop serving a station on a weekday daytime, the affected zones get **18.06 more completed pickups per hour** than similar zones at the same hours (95% interval 12.06 to 24.05, from 163 incidents). Brooklyn and Queens show it most clearly. Manhattan is inconclusive.
-- **Pickup waits.** Knowing the zone, weekday and hour brings the average wait forecast within about **1 minute**, about 19 seconds better than one citywide average.
+- **Pickup forecasting.** In the September 2026 replay, XGBoost with Tweedie loss and weekly MSTL reduced MAE from **19.03 to 14.11 pickups** against repeating last week. In a separate September backtest, the live-input model used prior-year seasonality and omitted recent pickup counts. Its MAE was **15.56 pickups**.
+- **Wait and fare.** In the September live-input backtest, trip-weighted MAE was **42 seconds** for the hourly median pickup wait, **$0.49 per mile**, and **$0.090 per minute** for the hourly base fare rates.
+- **Subway disruptions.** With comparison zones drawn from across NYC, the estimated change was **17.01 additional completed pickups per affected zone-hour** during qualifying service loss (95% confidence interval **11.30 to 22.72**, **412 incident–zone pairs from 170 incidents**). The original same-borough analysis estimated **18.06**.
 
-## Try the July replay
+## Explore the project
 
-[Open the live July replay](https://farhodibr.github.io/nyc-mobility-digital-twin/)
+The live dashboard shows six hours of pickup, wait, and fare forecasts. The driver page lets you compare expected pickup activity across taxi zones. The historical replay reveals recorded outcomes as its clock advances.
 
-Pick a taxi zone, move through July 2026, and compare the original XGBoost forecast with two versions that adjust for recent errors. I only let the replay use actual pickup counts once they would have become available. That matters because a correction that uses a count too early can look better than it would have worked in practice.
+- [Forecast dashboard and historical replay](https://farhodibr.github.io/nyc-mobility-digital-twin/forecast.html)
+- [Driver’s page](https://farhodibr.github.io/nyc-mobility-digital-twin/driver.html)
+- [Subway research and incident explorer](https://farhodibr.github.io/nyc-mobility-digital-twin/subway-research.html)
 
-From the project folder, run this command and open [localhost:8000](http://localhost:8000) in your browser. The replay assets are included.
+### Ask the capstone assistant
+
+The website includes an AI assistant for this capstone. Use it to look up pickups, median wait, and base fare rates for a taxi zone and hour in the selected live forecast issue. It can chart all six hours or compare zones. The project guide takes questions about the data pipeline, model experiments, historical replay, and subway research. It can also look up matched subway incidents. The assistant is intended for capstone questions.
+
+The local live dashboard also supports questions about the covered concerts and home games listed in the selected forecast issue and sends broader methodology questions to the project assistant.
+
+- [Open the project guide and assistant](https://farhodibr.github.io/nyc-mobility-digital-twin/assistant.html)
+
+To serve the local replay files, run the following from the project folder and open [localhost:8000](http://localhost:8000).
 
 ```sh
 python -m http.server 8000 --directory website/dist
 ```
-
-The replay covers 738 forecast hours across 262 zones. I ran it retrospectively with a saved model. The [replay notes](website/REPLAY_UPDATE.md) explain the timing rules and how to regenerate the forecasts.
 
 ## Follow the notebooks
 
 - **Forecasting.** I start by [building the zone-hour data](notebooks/data_engineering1_organized_v3.ipynb), then [check which weather forecasts were available](notebooks/03_archived_weather_forecast_production_updated.ipynb) under my timing rule. The [data exploration](notebooks/03b_production_dataset_eda.ipynb) leads into the [model comparison](notebooks/04_production_modeling_refactored_v2.ipynb). I use a [separate experiment](notebooks/05_borough_feature_experiment_with_ensemble.ipynb) to see what borough information and an ensemble add.
 - **Subway disruptions.** I first [measure service loss](notebooks/03_mta_disruptions_measured_v3_1.ipynb) and [check examples by hand](notebooks/04_mta_disruptions_validation.ipynb). Then I [compare pickup counts](notebooks/08_subway_fhv_causal_analysis_storytelling.ipynb) around disruptions and look at how the results change under different matching choices.
 
+The later experiments cover [weekly MSTL and Tweedie loss](notebooks/11_mstl_pickup_forecast_experiment.ipynb), [pickup forecasts without recent TLC counts](notebooks/12_tweedie_pickup_lag_ablation.ipynb), and [wait and fare forecasts with live inputs](notebooks/13_live_wait_fare_backtest.ipynb). The [citywide matching notebook](notebooks/08_subway_fhv_causal_analysis_citywide.ipynb) supplies the results shown on the subway research page.
+
+I explored airport arrivals as a possible input for pickup forecasts. I could work with historical flight records, but I did not find a free source that reliably provided scheduled arrivals before each forecast was issued. I left airport arrivals out of the forecasting models.
+
+The [Databricks runner](databricks/run_live_forecast.py) collects inputs, scores the four forecast targets, and saves each issue. The [website publisher](databricks/publish_website_forecast.py) publishes the forecast feed, and the [monthly archive script](databricks/publish_monthly_forecasts.py) packages earlier issues.
+
 The [project report](reports/NYC_Mobility_Digital_Twin_Final_Report.docx) has the full write-up, and the [subway research guide](reports/NYC_subway_FHV_research_guide.pdf) walks through the disruption analysis step by step.
 
-I also put together a [pickup wait baseline](notebooks/09_wait_time_baseline.ipynb) to see how far a zone’s usual wait for that weekday and hour can get me.
+I also put together a [pickup wait baseline](notebooks/09_wait_time_baseline.ipynb) to see how far a zone’s usual wait for that weekday and hour can get me. The [wait and fare forecast](notebooks/10_wait_and_fare_forecast.ipynb) builds on it with the same forecast rows as the pickup model, and its July forecasts appear in the replay under each zone.
+
+To rebuild the wait and fare forecasts, build the hourly table from the TLC trip files, run notebook 10, then export and check the replay files:
+
+```sh
+python scripts/build_zone_hour_wait_price.py --bronze-dir data/bronze
+python website/export_wait_price.py
+node website/check-wait-price.cjs
+```
 
 ## Run the analysis locally
 
@@ -55,7 +70,7 @@ python -m pytest
 jupyter lab
 ```
 
-The prepared snapshot is the starting point for the forecasting, causal analysis, and replay. Rebuilding everything from scratch also takes the original TLC records, archived transit and weather inputs, and credentials for some data collection steps.
+The prepared snapshot is the starting point for the original forecasting, causal analysis, and July replay. Later retraining and live-input experiments also need refreshed monthly feature tables, saved model artifacts, and seasonal profiles. The hosted dashboard and checked-in replay files can be explored without those training inputs. Rebuilding everything from scratch also takes the original TLC records, archived transit and weather inputs, and credentials for some data collection steps.
 
 ## What I checked from a clean copy
 

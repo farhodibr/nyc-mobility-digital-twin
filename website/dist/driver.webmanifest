@@ -1,0 +1,1 @@
+{"name":"NYC Ride Forecasts for Drivers","short_name":"Ride Forecasts","id":"./driver.html","start_url":"./driver.html","scope":"./","display":"standalone","background_color":"#f5f7ef","theme_color":"#153f38","icons":[{"src":"driver-192.png","sizes":"192x192","type":"image/png"},{"src":"driver-512.png","sizes":"512x512","type":"image/png"}]}

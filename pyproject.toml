@@ -5,11 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ride_demand"
 version = "0.1.0"
-description = "NYC Ride Demand Intelligence Platform"
+description = "Forecasting Uber and Lyft Ride Counts in NYC and Estimating the Impact of Subway Disruptions"
 requires-python = ">=3.12"
 readme = "README.md"
 
 dependencies = [
+    "duckdb==1.5.5",
     "numpy==2.5.1",
     "pandas==2.3.3",
     "xgboost==3.3.0",

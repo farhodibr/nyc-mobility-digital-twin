@@ -23,6 +23,7 @@ import requests
 
 
 API_URL = "https://customer-single-runs-api.open-meteo.com/v1/forecast"
+PUBLIC_API_URL = "https://single-runs-api.open-meteo.com/v1/forecast"
 RUN_MANIFEST_NAME = (
     "ecmwf_ifs_required_runs_20240810_20260630_"
     "availability_7h_fh19.parquet"
@@ -195,7 +196,6 @@ def build_request_params(
         "temperature_unit": "fahrenheit",
         "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
-        "apikey": os.environ["OPEN_METEO_API_KEY"],
     }
 
 
@@ -204,6 +204,7 @@ def request_with_server_retries(
     params: dict[str, Any],
     pacer: RatePacer,
     timeout_seconds: float,
+    api_url: str,
 ) -> requests.Response:
     retry_delays = [0, 2, 5, 10]
     last_error: Exception | None = None
@@ -213,7 +214,7 @@ def request_with_server_retries(
         pacer.wait_for_capacity()
         pacer.record_request()
         try:
-            response = session.get(API_URL, params=params, timeout=timeout_seconds)
+            response = session.get(api_url, params=params, timeout=timeout_seconds)
         except requests.RequestException as error:
             last_error = error
             if attempt == len(retry_delays):
@@ -260,6 +261,7 @@ def download_run(
     session: requests.Session,
     pacer: RatePacer,
     timeout_seconds: float,
+    api_url: str,
 ) -> str:
     model_run_utc = normalize_utc(manifest.loc[index, "model_run_utc"])
     raw_path = project_root / Path(manifest.loc[index, "raw_json_relative_path"])
@@ -273,10 +275,12 @@ def download_run(
 
     manifest.loc[index, "attempt_count"] += 1
     params = build_request_params(model_run_utc, representatives)
+    if api_url == API_URL:
+        params["apikey"] = os.environ["OPEN_METEO_API_KEY"]
 
     try:
         response = request_with_server_retries(
-            session, params, pacer, timeout_seconds
+            session, params, pacer, timeout_seconds, api_url
         )
         payloads = response.json()
         if isinstance(payloads, dict):
@@ -293,7 +297,7 @@ def download_run(
             "availability_delay_hours": 7,
             "forecast_hours": 19,
             "retrieved_at_utc": utc_now().isoformat(),
-            "request_url": API_URL,
+            "request_url": api_url,
             "request_parameters": {
                 key: value for key, value in params.items()
                 if key != "apikey"
@@ -363,6 +367,7 @@ def parse_args() -> argparse.Namespace:
         help="Exit cleanly on 429 instead of waiting automatically.",
     )
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--public-api", action="store_true", help="Use the noncommercial endpoint.")
     return parser.parse_args()
 
 
@@ -440,6 +445,7 @@ def main() -> int:
                     session=session,
                     pacer=pacer,
                     timeout_seconds=args.timeout_seconds,
+                    api_url=PUBLIC_API_URL if args.public_api else API_URL,
                 )
                 completed_this_run += 1
                 consecutive_429 = 0

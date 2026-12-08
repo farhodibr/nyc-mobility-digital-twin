@@ -1,4 +1,4 @@
-# NYC Mobility Digital Twin and Ride Demand Intelligence Platform
+# Forecasting Uber and Lyft Ride Counts in NYC and Estimating the Impact of Subway Disruptions
 
 **Capstone Project Proposal** \| Farhod Ibragimov
 

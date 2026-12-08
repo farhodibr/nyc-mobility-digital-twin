@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=12"><script src="live.js?v=10" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+</head>
+<body data-forecast-view="live">
+<main>
+<nav class="topbar-right" aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
+<div class="live-dashboard">
+  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
+    <div class="live-view-controls">
+      <div class="live-zone-control">
+        <label for="zone">Taxi zone</label>
+        <div class="live-zone-row"><select id="zone" disabled></select>
+          <button id="live-zone-search-toggle" type="button" hidden aria-expanded="false" aria-controls="live-zone-search">Search</button>
+        </div>
+        <div id="live-zone-search" hidden>
+          <label for="live-zone-query">Search by zone name or number</label>
+          <input id="live-zone-query" type="search" autocomplete="off" placeholder="Try Brighton Beach">
+          <div id="live-zone-results" aria-label="Matching taxi zones"></div>
+        </div>
+      </div>
+      <div class="live-issue-control">
+        <label for="live-issue">Forecast issue</label>
+        <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
+        <small id="live-history-status" role="status" class="sr-only"></small>
+      </div>
+    </div>
+  </header>
+  <div class="live-standalone-actions">
+    <button type="button" data-live-dialog="live-about">About this forecast</button>
+  </div>
+  <div class="live-display-bar">
+  <div class="live-panel-picker" role="group" aria-label="Forecast display">
+    <button type="button" data-live-panel="map" aria-pressed="false">Map</button>
+    <button type="button" data-live-panel="chart" aria-pressed="true">Chart</button>
+    <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
+  </div>
+  <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
+  </div>
+  <div class="live-grid" data-active-panel="chart">
+    <article class="live-card" data-panel-content="map">
+      <h2>Where in NYC?</h2>
+      <svg id="live-map" viewBox="0 0 740 730" role="group" aria-label="Taxi zone map shaded by first-hour pickup forecasts"></svg>
+      <p class="live-legend">First-hour pickups <span>Fewer <i></i> More</span></p>
+      <p id="live-zone-name" class="live-zone-name" aria-live="polite"></p>
+    </article>
+    <article class="live-card" data-panel-content="chart">
+      <h2 id="live-chart-title">Six-hour forecast</h2>
+      <p class="live-panel-context" id="live-chart-context">Target hours in New York time</p>
+      <label for="live-metric">Chart metric</label>
+      <select id="live-metric">
+        <option value="pickup_count">Pickups</option><option value="wait_median_minutes">Median wait</option>
+        <option value="fare_per_mile">Base fare per mile</option><option value="fare_per_minute">Base fare per minute</option>
+      </select>
+      <svg id="live-chart" viewBox="0 0 620 370" role="img" aria-label="Six-hour forecast chart"></svg>
+    </article>
+    <article class="live-card live-table-card" data-panel-content="table">
+      <h2 id="live-table-title">Hourly forecast</h2>
+      <div class="table-scroll" id="live-standard-table"><table>
+        <caption id="live-table-context">Target hours in New York time</caption>
+        <thead><tr><th scope="col">Hour</th><th scope="col">Pickups <small>rides</small></th><th scope="col">Median wait <small>min</small></th><th scope="col">Base fare <small>$/mile</small></th><th scope="col">Base fare <small>$/min</small></th></tr></thead>
+        <tbody id="predictions"></tbody>
+      </table></div>
+      <div class="table-scroll" id="live-context-table" hidden>
+        <table>
+          <caption id="live-context-caption">Hourly pickups, weather and events in New York time</caption>
+          <thead><tr><th scope="col">Hour</th><th scope="col">Pickups <small>rides</small></th><th scope="col">Weather</th><th scope="col">Events</th></tr></thead>
+          <tbody id="live-context-rows"></tbody>
+        </table>
+        <p class="live-context-note" id="live-context-note" role="status"></p>
+      </div>
+    </article>
+  </div>
+  <dialog id="live-about" aria-labelledby="live-about-title">
+    <form method="dialog"><button class="live-close" aria-label="Close forecast information">×</button></form>
+    <h2 id="live-about-title">About this forecast</h2>
+    <p>Each hourly run predicts completed Uber and Lyft pickups, median wait, and base fare per mile and per minute for the next six hours across 262 NYC taxi zones.</p>
+    <h3>Models and inputs</h3>
+    <p>Pickup counts use an XGBoost Tweedie model with daily and weekly patterns learned from the same period last year. Separate XGBoost models estimate wait and base fare. All four use the calendar, taxi zone, ECMWF weather forecasts, ESPN home schedules, and Ticketmaster concert windows.</p>
+    <h3>When can we compare with actual rides?</h3>
+    <p>NYC TLC typically publishes trip records monthly with about a two-month delay. We can score live predictions after matching records arrive. The historical replay uses a simulated clock to reveal its already-recorded outcomes.</p>
+    <p>These are zone-level estimates. Base fare excludes fees and tips, and the event feeds cover listed events. A forecast can miss sudden changes in demand.</p>
+  </dialog>
+</div>
+</main>
+</body>
+</html>

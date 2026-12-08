@@ -11,7 +11,7 @@ def main():
     parser.add_argument(
         "revision",
         nargs="?",
-        default="5bf35b8304f2c43f34946ca070ac3f642c8bf80d",
+        default="f261dde48727ad69191273486a1f8c49ab591ce0",
         help="Full Hugging Face dataset commit SHA (defaults to the capstone release)",
     )
     args = parser.parse_args()

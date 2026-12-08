@@ -1,0 +1,77 @@
+.wait-price-card{margin-top:0}
+.wp-overview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;padding:12px 18px}
+.wp-overview h2{margin:0;font-size:21px;line-height:1.2}
+.wp-overview p{margin:4px 0 0;color:#53645e;font-size:14px}
+.wp-best{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.wp-best div{border:1px solid #d3e2da;background:#f0f6f3;border-radius:8px;padding:6px 11px}
+.wp-best dt{font-size:12px;color:#36584d;font-weight:650}
+.wp-best dd{margin:2px 0 0;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wait-price-card table{text-align:left}
+.wait-price-card th,.wait-price-card td{width:27%;padding:6px 14px;text-align:left;vertical-align:top}
+.wait-price-card th:first-child,.wait-price-card td:first-child{width:19%}
+.wait-price-card td>span{display:block}
+.wait-price-card td>span:first-child{font-size:18px;font-weight:650;color:#265c91;white-space:nowrap}
+.wait-price-card .wp-actual,.wait-price-card .wp-hidden{margin-top:4px;font-size:14px;line-height:1.45}
+.wp-actual{color:#963e17}
+.wp-actual-label{margin-inline-end:.35em}
+.wp-actual-value{font-weight:650;white-space:nowrap}
+.wp-hidden{color:#53645e}
+.wp-note,.wp-status{font-size:13px;color:#425b52;margin:0;padding:8px 18px 10px;line-height:1.4}
+.wp-status:empty{display:none}
+[data-page="wait-fare"] .control-panel .zone-controls{padding:0;flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wp-legend{margin:0;padding:8px 18px 5px}
+.wp-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 18px}
+.wp-charts section{min-width:0;border:1px solid var(--border);border-radius:9px;background:#fbfdfc;padding:8px 4px 0}
+.wp-charts h3{margin:0 12px;font-size:15px}
+.wp-charts svg{display:block;width:100%;height:180px}
+.wp-metric-picker{display:none}
+.overview-forecast-start > *{border-top:2px solid #73958a}
+[data-page="overview"] .wait-price-card th,[data-page="overview"] .wait-price-card td{width:20%}
+[data-page="overview"] #overview-table th small{display:block;font-size:11px;color:#53645e}
+[data-page="overview"] #overview-status:empty{display:none}
+[data-page="wait-fare"] .page-heading,[data-page="wait-fare"] .control-panel{margin-bottom:10px}
+[data-page="wait-fare"] .page-heading h1{font-size:clamp(20px,2.3vw,29px);line-height:1.15;margin:0}
+[data-page="wait-fare"] .page-heading p{font-size:13px;line-height:1.35;margin:4px 0 0}
+[data-page="wait-fare"] .control-panel{gap:10px;padding-block:10px}
+[data-page="wait-fare"] .clock-panel{margin:0 18px;padding-block:8px}
+[data-page="wait-fare"] footer{padding-block:8px;margin-top:8px}
+@media(min-width:1000px){
+  [data-page="wait-fare"] .control-panel .zone-controls{flex:1 1 260px}
+  .wp-charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  [data-page="wait-fare"] main{padding:10px 10px 0}
+  [data-page="wait-fare"] .control-label{display:none}
+  [data-page="wait-fare"] .control-panel{padding:8px;gap:8px}
+  [data-page="wait-fare"] .origin-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;width:100%;gap:4px;align-items:end}
+  [data-page="wait-fare"] .origin-controls label{min-width:0}
+  [data-page="wait-fare"] .origin-controls input,[data-page="wait-fare"] .origin-controls select{width:100%;min-width:0;padding-inline:4px}
+  [data-page="wait-fare"] .origin-controls .icon-button{width:30px}
+  [data-page="wait-fare"] .control-panel .zone-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .wp-overview{padding:8px 10px;gap:6px}
+  .wp-best{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .wp-best div{padding:4px 7px}
+  .wp-best dd{font-size:14px}
+  [data-page="wait-fare"] .clock-panel{margin-inline:10px;padding:6px 8px}
+  .wp-charts{margin-inline:15px}
+  .wp-metric-picker{display:flex;align-items:center;gap:8px;font-size:14px}
+  .wp-metric-picker select{font:inherit;min-width:0;max-width:100%}
+  .wp-charts[data-metric="wait"] section:not(:has(#wp-chart-wait)),
+  .wp-charts[data-metric="fareMile"] section:not(:has(#wp-chart-fareMile)),
+  .wp-charts[data-metric="fareMinute"] section:not(:has(#wp-chart-fareMinute)){display:none}
+  .wp-note,.wp-status{padding-inline:15px}
+  .wait-price-card table{min-width:0;table-layout:fixed}
+  .wait-price-card th,.wait-price-card td{padding:3px 5px;overflow-wrap:anywhere;line-height:1.15}
+  .wait-price-card .hour-label{white-space:nowrap}
+  .wait-price-card td>span:first-child{font-size:15px}
+  .wait-price-card .wp-actual,.wait-price-card .wp-hidden{margin-top:2px;font-size:12px;line-height:1.15}
+  .wait-price-card .hour-label small{display:none}
+  [data-page="wait-fare"] footer{gap:4px;line-height:1.3}
+  [data-page="wait-fare"] footer>span{font-size:11px;line-height:1.3}
+  [data-page="wait-fare"] .clock-heading>span{display:none}
+  [data-page="wait-fare"] .wp-note{padding-block:4px}
+  [data-page="wait-fare"] #wp-hourly-view{padding-bottom:0}
+}
+
+.overview-charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-bottom:12px}
+.overview-charts svg{height:auto}

@@ -1,4 +1,4 @@
-# NYC Mobility Digital Twin July Replay
+# Forecasting Uber and Lyft Ride Counts in NYC – July Replay
 
 The replay displays every one of the 738 prepared July origins,
 262 NYC zones and six forecast horizons: 1,160,136 forecast cases. EWR is excluded

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore hourly Uber and Lyft pickup, wait, and base fare forecasts across New York City taxi zones.">
+  <title>Forecasting Uber and Lyft Ride Counts in NYC and Estimating the Impact of Subway Disruptions</title>
+  <link rel="stylesheet" href="landing.css?v=2">
+  <link rel="stylesheet" href="site-polish.css?v=3">
+  <script>
+    if (["#live-forecast", "#historical-replay", "#main"].includes(location.hash)) {
+      location.replace("forecast.html" + location.hash);
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">NYC Uber &amp; Lyft Forecasts</a>
+    <nav aria-label="Main navigation"><a href="driver.html">Driver app</a><a href="forecast.html#live-forecast">Live forecast</a><a href="forecast.html#historical-replay">Historical replay</a><a href="subway-research.html">Subway research</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">New York City · Hourly forecasts</p>
+        <h1 id="page-title">Forecasting Uber and Lyft Ride Counts in NYC and Estimating the Impact of Subway Disruptions</h1>
+        <p class="intro">Explore the next six hours of Uber and Lyft pickups, median wait, and base fares in 262 New York City taxi zones.</p>
+        <a class="button" href="forecast.html#live-forecast">See the live forecast <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure><img src="landing-map.svg" width="740" height="730" alt="Map of New York City taxi zones"><figcaption>262 taxi zones across New York City</figcaption></figure>
+    </section>
+    <section class="options" aria-labelledby="options-title">
+      <h2 id="options-title">Explore the forecasts</h2>
+      <div class="option-grid">
+        <article><h3><a href="forecast.html#live-forecast">Live forecast <span aria-hidden="true">↗</span></a></h3><p>Pick a zone on the map and compare all four forecasts across the next six hours.</p></article>
+        <article><h3><a href="forecast.html?view=history#live-forecast">Previous forecasts <span aria-hidden="true">↗</span></a></h3><p>Open a recently issued forecast to see what the models predicted at that time.</p></article>
+        <article><h3><a href="forecast.html#historical-replay">Historical replay <span aria-hidden="true">↗</span></a></h3><p>Step through a past forecast and compare predicted pickups with recorded trips as the replay clock advances.</p></article>
+        <article><h3><a href="subway-research.html">Subway research <span aria-hidden="true">↗</span></a></h3><p>Follow an L train disruption and see how we estimated changes in nearby Uber and Lyft pickups.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-capstone-credit" aria-label="Capstone project credits">
+    <div><strong>CUNY School of Professional Studies</strong><span>MS in Data Science Capstone Project</span></div>
+    <div><strong>Farhod Ibragimov</strong><span>Project author</span></div>
+    <div><strong>Professor George Hagstrom</strong><span>Capstone course instructor</span></div>
+  </footer>
+</body>
+</html>
