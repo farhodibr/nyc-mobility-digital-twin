@@ -173,10 +173,7 @@
   }
 
   function selectZone(zone) {
-    forecast.hidden = true;
-    showForecast.textContent = "See forecast";
-    showForecast.setAttribute("aria-expanded", "false");
-    showForecast.hidden = !zone;
+    selectView("map");
     const selected = zone && mapPaths.get(zone.id);
     map.querySelector(".selected")?.classList.remove("selected");
     if (!zone) {
@@ -307,23 +304,22 @@
   });
   rankHour.addEventListener("change", renderRankings);
   rankScope.addEventListener("change", renderRankings);
-  showRankings.addEventListener("click", () => {
-    const open = rankings.hidden;
-    rankings.hidden = !open;
-    showRankings.textContent = open ? "Hide busy zones" : "Find busy zones";
-    showRankings.setAttribute("aria-expanded", String(open));
-    if (open) {
-      renderRankings();
-      rankings.scrollIntoView({ block: "nearest" });
+  const views = {
+    map: [document.getElementById("show-driver-map"), document.getElementById("driver-map-card")],
+    forecast: [showForecast, forecast],
+    rankings: [showRankings, rankings],
+  };
+  function selectView(view) {
+    for (const [name, [button, panel]] of Object.entries(views)) {
+      panel.hidden = name !== view;
+      button.setAttribute("aria-pressed", String(name === view));
     }
-  });
-  showForecast.addEventListener("click", () => {
-    const open = forecast.hidden;
-    forecast.hidden = !open;
-    showForecast.textContent = open ? "Hide forecast" : "See forecast";
-    showForecast.setAttribute("aria-expanded", String(open));
-    if (open) forecast.scrollIntoView({ block: "nearest" });
-  });
+    if (view === "rankings") renderRankings();
+    if (view === "forecast") render();
+  }
+  for (const [name, [button]] of Object.entries(views)) {
+    button.addEventListener("click", () => selectView(name));
+  }
   locate.disabled = true;
   loadZones().then(() => {
     if (!zones.size) return;

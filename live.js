@@ -316,6 +316,7 @@ function setDisplayPanel(panel) {
   document.querySelector(".live-grid").dataset.activePanel = panel;
   displayButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.livePanel === panel)));
 }
+setDisplayPanel("map");
 displayButtons.forEach(button => {
   button.addEventListener("click", () => setDisplayPanel(button.dataset.livePanel));
 });

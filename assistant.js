@@ -270,15 +270,15 @@ function mountAssistant() {
     if (!value || submit.disabled) return;
     document.body.classList.add("assistant-expanded");
     const live = liveAssistant();
-    const result = live?.answer(value);
-    if (result) {
+    if (live) {
+      const result = live.answer(value);
       context.textContent = live.context();
       showAnswer(answer, result.answer);
       charts.replaceChildren(...(result.charts || []).map(renderChart));
       followup.hidden = false;
       return;
     }
-    const pageContext = live ? live.context() : currentReplayView();
+    const pageContext = currentReplayView();
     context.textContent = pageContext.split("\n").slice(0, 3).join("\n");
     charts.replaceChildren();
     followup.hidden = true;

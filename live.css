@@ -33,6 +33,7 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .live-legend i { display: inline-block; width: 3rem; height: .5rem; background: linear-gradient(90deg,#e2ecd6,#2d674b); }
 .live-zone-name { font-weight: 650; margin-bottom: 0; }
+.live-map-guide { margin:0 0 .55rem; color:#536958; font-size:.9rem; }
 #live-chart { display: block; width: 100%; height: clamp(14rem,calc(100dvh - 18rem),29rem); margin: .4rem 0; }
 #live-chart text { fill: #536958; font: 13px system-ui, sans-serif; }
 #live-chart .gridline { stroke: #e3eae1; }
