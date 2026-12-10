@@ -1,5 +1,5 @@
-const CACHE = "nyc-driver-shell-v6";
-const SHELL = ["driver.html", "driver.css?v=5", "driver.js?v=6", "driver.webmanifest", "driver-192.png", "driver-512.png"];
+const CACHE = "nyc-driver-shell-v7";
+const SHELL = ["driver.html", "driver.css?v=6", "driver.js?v=7", "driver.webmanifest", "driver-192.png", "driver-512.png"];
 const assets = new Set(SHELL.map(path => new URL(path, self.registration.scope).pathname));
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL))));
 self.addEventListener("fetch", event => {

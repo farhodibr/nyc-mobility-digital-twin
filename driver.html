@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#153f38">
   <title>Forecasting Uber and Lyft Ride Counts in NYC</title>
   <link rel="manifest" href="driver.webmanifest">
   <link rel="apple-touch-icon" href="driver-192.png">
-  <link rel="stylesheet" href="driver.css?v=5">
-  <script src="driver.js?v=6" defer></script>
+  <link rel="stylesheet" href="driver.css?v=6">
+  <script src="driver.js?v=7" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body>
   <main>
@@ -25,22 +25,32 @@
       <button type="button" id="show-driver-forecast" aria-pressed="false" aria-controls="driver-forecast">Forecast</button>
       <button type="button" id="show-driver-rankings" aria-pressed="false" aria-controls="driver-rankings">Busy zones</button>
     </div>
+    <div class="driver-panels">
     <section id="driver-map-card" aria-labelledby="driver-map-title">
       <div class="driver-map-heading">
         <h2 id="driver-map-title">NYC taxi zones</h2>
         <button type="button" id="driver-map-overview" hidden>Show NYC</button>
       </div>
       <svg id="driver-map" viewBox="0 0 740 730" role="img" aria-labelledby="driver-map-title"></svg>
+      <div class="driver-map-key"><span></span> Selected taxi zone</div>
     </section>
     <section id="driver-forecast" aria-labelledby="zone-title" hidden>
-      <h2 id="zone-title">Zone forecast</h2>
+      <div class="driver-map-heading"><h2 id="zone-title">Zone forecast</h2>
+        <button type="button" id="driver-events-toggle" aria-haspopup="dialog" hidden>Events</button>
+      </div>
       <p id="driver-status" role="status">Loading the latest forecast…</p>
       <table hidden id="driver-table">
         <caption>Hourly estimates in New York time</caption>
-        <thead><tr><th scope="col">Hour</th><th scope="col">Expected pickups</th></tr></thead>
+        <thead><tr><th scope="col">Hour</th><th scope="col">Pickups</th><th scope="col">Forecast weather</th></tr></thead>
         <tbody id="driver-predictions"></tbody>
       </table>
     </section>
+    <dialog id="driver-events" aria-labelledby="driver-events-title">
+      <form method="dialog"><button aria-label="Close events">Close</button></form>
+      <h2 id="driver-events-title">Concerts &amp; games</h2>
+      <p id="driver-event-status"></p>
+      <ul id="driver-event-list"></ul>
+    </dialog>
     <section id="driver-rankings" aria-labelledby="driver-rank-title" hidden>
       <h2 id="driver-rank-title">Where are pickups busier?</h2>
       <div class="driver-rank-controls">
@@ -56,6 +66,7 @@
       <ol id="driver-rank-results"></ol>
       <p class="driver-note">Estimates are zone-wide. Distance is straight-line. Navigation opens a point inside the zone; it is not a designated pickup or waiting spot.</p>
     </section>
+    </div>
   </main>
 <footer class="site-capstone-credit" aria-label="Capstone project credits">
   <div><strong>CUNY School of Professional Studies</strong><span>MS in Data Science Capstone Project</span></div>

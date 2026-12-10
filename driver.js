@@ -9,6 +9,9 @@
   const mapOverview = document.getElementById("driver-map-overview");
   const forecast = document.getElementById("driver-forecast");
   const showForecast = document.getElementById("show-driver-forecast");
+  const eventsToggle = document.getElementById("driver-events-toggle");
+  const eventsDialog = document.getElementById("driver-events");
+  const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
   const rankings = document.getElementById("driver-rankings");
   const showRankings = document.getElementById("show-driver-rankings");
   const rankHour = document.getElementById("driver-rank-hour");
@@ -147,6 +150,7 @@
     const zone = zones.get(Number(picker.value));
     document.getElementById("zone-title").textContent = zone ? zone.name : "Zone forecast";
     table.hidden = true;
+    eventsToggle.hidden = true;
     if (!feed) return;
     const issued = new Date(feed.issued_at_utc);
     const freshness = Date.now() - issued.getTime() > 90 * 60_000 ? " · Feed may be stale" : "";
@@ -162,7 +166,14 @@
     const body = document.getElementById("driver-predictions");
     body.replaceChildren(...rows.map(row => {
       const tr = document.createElement("tr");
-      for (const value of [time.format(new Date(row.target_hour_utc)), Math.round(row.pickup_count)]) {
+      const weather = [
+        [row.forecast_temperature_f, "°F", 0],
+        [row.forecast_wind_speed_mph, " mph wind", 0],
+        [row.forecast_rain_in > 0 ? row.forecast_rain_in : null, " in rain", 2],
+        [row.forecast_snowfall_in > 0 ? row.forecast_snowfall_in : null, " in snow", 2],
+      ].filter(([value]) => Number.isFinite(value)).map(([value, unit, digits]) => value.toFixed(digits) + unit);
+      for (const value of [hourLabel.format(new Date(row.target_hour_utc)), Math.round(row.pickup_count).toLocaleString(),
+        weather.join(" · ") || "Unavailable"]) {
         const td = document.createElement("td");
         td.textContent = value;
         tr.append(td);
@@ -170,6 +181,29 @@
       return tr;
     }));
     table.hidden = !rows.length;
+    if (rows.length) renderEvents(zone, rows);
+  }
+
+  function renderEvents(zone, rows) {
+    const start = Date.parse(rows[0].target_hour_utc);
+    const end = Date.parse(rows.at(-1).target_hour_utc) + hour;
+    const events = feed.events?.filter(event => event.location_id === zone.id &&
+      Date.parse(event.start_at_utc) < end && Date.parse(event.end_at_utc) + hour > start);
+    eventsToggle.hidden = false;
+    eventsToggle.textContent = events?.length ? `Events (${events.length})` : "Events";
+    document.getElementById("driver-event-status").textContent = events?.length
+      ? `${zone.name} · New York time`
+      : events ? "No listed concerts or home games near these hours." : "Event details are unavailable for this forecast.";
+    document.getElementById("driver-event-list").replaceChildren(...(events ?? []).map(event => {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = event.name;
+      const timing = document.createElement("p");
+      timing.textContent = [event.venue, `Starts ${time.format(new Date(event.start_at_utc))}`,
+        `${event.end_label}: ${time.format(new Date(event.end_at_utc))}`].filter(Boolean).join(" · ");
+      item.append(name, timing);
+      return item;
+    }));
   }
 
   function selectZone(zone) {
@@ -184,6 +218,7 @@
     document.getElementById("driver-map-title").textContent = zone.name + " · " + zone.borough;
     if (selected) {
       selected.classList.add("selected");
+      map.append(selected);
       const { x, y, width, height } = selected.getBBox();
       const pad = Math.max(Math.max(width, height) * .35, 6);
       moveCamera([x - pad, y - pad, width + 2 * pad, height + 2 * pad]);
@@ -294,6 +329,7 @@
     }, { timeout: 12_000, maximumAge: 30_000 });
   }
   locate.addEventListener("click", locateDriver);
+  eventsToggle.addEventListener("click", () => eventsDialog.showModal());
   mapOverview.addEventListener("click", showCity);
   picker.addEventListener("change", () => {
     locationRequest++;
