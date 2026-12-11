@@ -321,26 +321,34 @@ let scenarioZone;
 let scenarioFeed;
 let baseballScenarios;
 
-function updateBaseballMap() {
+function updateScenarioMap() {
   const scenario = baseballScenarios[baseballTeam.value];
   const target = Number(baseballHour.value);
-  const firstPitch = Number(baseballStart.value);
-  const hourMs = 3_600_000;
-  const end = firstPitch + scenario.runtime_minutes * 60_000;
-  const afterGame = target < end + hourMs && target + hourMs > end;
-  const stadium = scenario.hours.find(row => Date.parse(row.target_hour_utc) === target);
-  const baseline = scenarioFeed.forecasts.find(row => row.location_id === scenarioZone &&
-    Date.parse(row.target_hour_utc) === target)?.pickup_count;
-  const inStadium = scenarioZone === scenario.location_id;
-  const without = Math.round(inStadium ? stadium.without_game : baseline);
-  const withGame = Math.round(inStadium && afterGame ? stadium.post_game : without);
-  const change = withGame - without;
-  const stadiumChange = afterGame ? Math.round(stadium.post_game) - Math.round(stadium.without_game) : 0;
-  document.querySelector("#live-baseball-end").textContent = `Estimated game end ${time.format(new Date(end))}`;
-  document.querySelector("#live-baseball-result").textContent = `${zoneDetails.get(scenarioZone)?.name ?? `Taxi zone ${scenarioZone}`} · Without game ${without.toLocaleString()} · With game ${withGame.toLocaleString()} · Change ${change > 0 ? "+" : ""}${change.toLocaleString()} pickups`;
+  const rows = scenarioFeed.forecasts.filter(row => Date.parse(row.target_hour_utc) === target);
+  const comparison = new Map(rows.map(row => [row.location_id, [row.pickup_count, row.pickup_count]]));
+  const detail = document.querySelector("#live-baseball-end");
+  document.querySelector("#live-baseball-pitch-label").hidden = !scenario;
+  if (scenario) {
+    const hourMs = 3_600_000;
+    const end = Number(baseballStart.value) + scenario.runtime_minutes * 60_000;
+    const afterGame = target < end + hourMs && target + hourMs > end;
+    const stadium = scenario.hours.find(row => Date.parse(row.target_hour_utc) === target);
+    comparison.set(scenario.location_id, [stadium.without_game, afterGame ? stadium.post_game : stadium.without_game]);
+    detail.textContent = `Estimated game end ${time.format(new Date(end))} · One-hour post-game window`;
+  } else {
+    const field = `weather_pickups_${baseballTeam.value}`;
+    for (const row of rows) comparison.set(row.location_id, [row.pickup_count, row[field]]);
+    detail.textContent = "This scenario changes weather inputs while keeping the scheduled events and other inputs from the original forecast.";
+  }
+  const rounded = zone => (comparison.get(zone) ?? []).map(Math.round);
+  const [original, changed] = rounded(scenarioZone);
+  const delta = changed - original;
+  const labels = scenario ? ["Without game", "With game"] : ["Original forecast", "With changed weather"];
+  document.querySelector("#live-baseball-result").textContent = `${zoneDetails.get(scenarioZone)?.name ?? `Taxi zone ${scenarioZone}`} · ${labels[0]} ${original.toLocaleString()} · ${labels[1]} ${changed.toLocaleString()} · Change ${delta > 0 ? "+" : ""}${delta.toLocaleString()} pickups`;
   for (const path of baseballMap.querySelectorAll("path")) {
     const zone = Number(path.dataset.zone);
-    path.dataset.change = zone === scenario.location_id && stadiumChange ? (stadiumChange > 0 ? "up" : "down") : "none";
+    const [before, after] = rounded(zone);
+    path.dataset.change = after > before ? "up" : after < before ? "down" : "none";
     path.setAttribute("aria-pressed", String(zone === scenarioZone));
   }
 }
@@ -351,17 +359,18 @@ function openBaseballScenario() {
     (scenarioFeed?.yankees_scenario ? { yankees: scenarioFeed.yankees_scenario } : {});
   const teamOptions = [["yankees", "Yankees · Yankee Stadium"], ["mets", "Mets · Citi Field"]]
     .filter(([key]) => baseballScenarios[key]);
-  baseballTeam.replaceChildren(...teamOptions.map(([key, label]) => new Option(label, key)));
+  const weatherOptions = Object.entries(scenarioFeed?.weather_presets ?? {});
+  baseballTeam.replaceChildren(...[...teamOptions, ...weatherOptions].map(([key, label]) => new Option(label, key)));
   const scenario = baseballScenarios[baseballTeam.value];
   baseballDialog.showModal();
-  document.querySelector("#live-baseball-controls").hidden = !scenario;
+  document.querySelector("#live-baseball-controls").hidden = !baseballTeam.options.length;
   baseballMap.replaceChildren();
-  if (!scenario) {
-    document.querySelector("#live-baseball-result").textContent = "This forecast issue has no baseball scenarios. Choose the latest forecast to try them.";
+  if (!baseballTeam.options.length) {
+    document.querySelector("#live-baseball-result").textContent = "This forecast issue has no scenarios. Choose the latest forecast to try them.";
     return;
   }
-  scenarioZone = scenario.location_id;
-  const hours = scenario.hours.map(row => Date.parse(row.target_hour_utc));
+  scenarioZone = scenario?.location_id ?? Number(zoneSelect.value);
+  const hours = [...new Set(scenarioFeed.forecasts.map(row => Date.parse(row.target_hour_utc)))].sort((a, b) => a - b);
   baseballHour.replaceChildren(...hours.map(hour => new Option(time.format(new Date(hour)), hour)));
   baseballStart.replaceChildren(...hours.map(hour => {
     const pitch = hour - 2 * 3_600_000;
@@ -372,23 +381,23 @@ function openBaseballScenario() {
     if (!zone.path || !scoredZones.has(zone.id)) continue;
     const path = svgElement("path", { d: zone.path, role: "button", tabindex: 0, "aria-label": zone.name });
     path.dataset.zone = zone.id;
-    const select = () => { scenarioZone = zone.id; updateBaseballMap(); };
+    const select = () => { scenarioZone = zone.id; updateScenarioMap(); };
     path.addEventListener("click", select);
     path.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); }
     });
     baseballMap.append(path);
   }
-  updateBaseballMap();
+  updateScenarioMap();
 }
 
 document.querySelector("#live-baseball-toggle").addEventListener("click", openBaseballScenario);
 baseballTeam.addEventListener("change", () => {
-  scenarioZone = baseballScenarios[baseballTeam.value].location_id;
-  updateBaseballMap();
+  scenarioZone = baseballScenarios[baseballTeam.value]?.location_id ?? Number(zoneSelect.value);
+  updateScenarioMap();
 });
-baseballStart.addEventListener("change", updateBaseballMap);
-baseballHour.addEventListener("change", updateBaseballMap);
+baseballStart.addEventListener("change", updateScenarioMap);
+baseballHour.addEventListener("change", updateScenarioMap);
 function setDisplayPanel(panel) {
   document.querySelector(".live-grid").dataset.activePanel = panel;
   displayButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.livePanel === panel)));
