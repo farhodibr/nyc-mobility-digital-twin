@@ -312,17 +312,19 @@ zoneQuery.addEventListener("keydown", event => {
 metricSelect.addEventListener("change", () => { if (currentFeed) renderForecast(); });
 issueSelect.addEventListener("change", refreshForecast);
 const displayButtons = document.querySelectorAll("[data-live-panel]");
-const yankeesDialog = document.querySelector("#live-yankees");
-const yankeesStart = document.querySelector("#live-yankees-start");
-const yankeesHour = document.querySelector("#live-yankees-hour");
-const yankeesMap = document.querySelector("#live-yankees-map");
+const baseballDialog = document.querySelector("#live-baseball");
+const baseballTeam = document.querySelector("#live-baseball-team");
+const baseballStart = document.querySelector("#live-baseball-start");
+const baseballHour = document.querySelector("#live-baseball-hour");
+const baseballMap = document.querySelector("#live-baseball-map");
 let scenarioZone;
 let scenarioFeed;
+let baseballScenarios;
 
-function updateYankeesMap() {
-  const scenario = scenarioFeed.yankees_scenario;
-  const target = Number(yankeesHour.value);
-  const firstPitch = Number(yankeesStart.value);
+function updateBaseballMap() {
+  const scenario = baseballScenarios[baseballTeam.value];
+  const target = Number(baseballHour.value);
+  const firstPitch = Number(baseballStart.value);
   const hourMs = 3_600_000;
   const end = firstPitch + scenario.runtime_minutes * 60_000;
   const afterGame = target < end + hourMs && target + hourMs > end;
@@ -334,29 +336,34 @@ function updateYankeesMap() {
   const withGame = Math.round(inStadium && afterGame ? stadium.post_game : without);
   const change = withGame - without;
   const stadiumChange = afterGame ? Math.round(stadium.post_game) - Math.round(stadium.without_game) : 0;
-  document.querySelector("#live-yankees-end").textContent = `Estimated game end ${time.format(new Date(end))}`;
-  document.querySelector("#live-yankees-result").textContent = `${zoneDetails.get(scenarioZone)?.name ?? "Yankee Stadium taxi zone"} · Without game ${without.toLocaleString()} · With game ${withGame.toLocaleString()} · Change ${change > 0 ? "+" : ""}${change.toLocaleString()} pickups`;
-  for (const path of yankeesMap.querySelectorAll("path")) {
+  document.querySelector("#live-baseball-end").textContent = `Estimated game end ${time.format(new Date(end))}`;
+  document.querySelector("#live-baseball-result").textContent = `${zoneDetails.get(scenarioZone)?.name ?? `Taxi zone ${scenarioZone}`} · Without game ${without.toLocaleString()} · With game ${withGame.toLocaleString()} · Change ${change > 0 ? "+" : ""}${change.toLocaleString()} pickups`;
+  for (const path of baseballMap.querySelectorAll("path")) {
     const zone = Number(path.dataset.zone);
     path.dataset.change = zone === scenario.location_id && stadiumChange ? (stadiumChange > 0 ? "up" : "down") : "none";
     path.setAttribute("aria-pressed", String(zone === scenarioZone));
   }
 }
 
-function openYankeesScenario() {
+function openBaseballScenario() {
   scenarioFeed = currentFeed;
-  const scenario = scenarioFeed?.yankees_scenario;
-  yankeesDialog.showModal();
-  document.querySelector("#live-yankees-controls").hidden = !scenario;
-  yankeesMap.replaceChildren();
+  baseballScenarios = scenarioFeed?.baseball_scenarios ??
+    (scenarioFeed?.yankees_scenario ? { yankees: scenarioFeed.yankees_scenario } : {});
+  const teamOptions = [["yankees", "Yankees · Yankee Stadium"], ["mets", "Mets · Citi Field"]]
+    .filter(([key]) => baseballScenarios[key]);
+  baseballTeam.replaceChildren(...teamOptions.map(([key, label]) => new Option(label, key)));
+  const scenario = baseballScenarios[baseballTeam.value];
+  baseballDialog.showModal();
+  document.querySelector("#live-baseball-controls").hidden = !scenario;
+  baseballMap.replaceChildren();
   if (!scenario) {
-    document.querySelector("#live-yankees-result").textContent = "This forecast issue has no Yankees scenario. Choose the latest forecast to try it.";
+    document.querySelector("#live-baseball-result").textContent = "This forecast issue has no baseball scenarios. Choose the latest forecast to try them.";
     return;
   }
   scenarioZone = scenario.location_id;
   const hours = scenario.hours.map(row => Date.parse(row.target_hour_utc));
-  yankeesHour.replaceChildren(...hours.map(hour => new Option(time.format(new Date(hour)), hour)));
-  yankeesStart.replaceChildren(...hours.map(hour => {
+  baseballHour.replaceChildren(...hours.map(hour => new Option(time.format(new Date(hour)), hour)));
+  baseballStart.replaceChildren(...hours.map(hour => {
     const pitch = hour - 2 * 3_600_000;
     return new Option(time.format(new Date(pitch)), pitch);
   }));
@@ -365,19 +372,23 @@ function openYankeesScenario() {
     if (!zone.path || !scoredZones.has(zone.id)) continue;
     const path = svgElement("path", { d: zone.path, role: "button", tabindex: 0, "aria-label": zone.name });
     path.dataset.zone = zone.id;
-    const select = () => { scenarioZone = zone.id; updateYankeesMap(); };
+    const select = () => { scenarioZone = zone.id; updateBaseballMap(); };
     path.addEventListener("click", select);
     path.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); }
     });
-    yankeesMap.append(path);
+    baseballMap.append(path);
   }
-  updateYankeesMap();
+  updateBaseballMap();
 }
 
-document.querySelector("#live-yankees-toggle").addEventListener("click", openYankeesScenario);
-yankeesStart.addEventListener("change", updateYankeesMap);
-yankeesHour.addEventListener("change", updateYankeesMap);
+document.querySelector("#live-baseball-toggle").addEventListener("click", openBaseballScenario);
+baseballTeam.addEventListener("change", () => {
+  scenarioZone = baseballScenarios[baseballTeam.value].location_id;
+  updateBaseballMap();
+});
+baseballStart.addEventListener("change", updateBaseballMap);
+baseballHour.addEventListener("change", updateBaseballMap);
 function setDisplayPanel(panel) {
   document.querySelector(".live-grid").dataset.activePanel = panel;
   displayButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.livePanel === panel)));
