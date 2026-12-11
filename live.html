@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=13"><script src="live.js?v=11" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=14"><script src="live.js?v=12" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body data-forecast-view="live">
 <main>
@@ -38,6 +38,7 @@
     <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
   </div>
   <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
+  <button type="button" class="live-context-button" id="live-yankees-toggle" aria-haspopup="dialog">Yankees what if?</button>
   </div>
   <div class="live-grid" data-active-panel="map">
     <article class="live-card" data-panel-content="map">
@@ -74,6 +75,19 @@
       </div>
     </article>
   </div>
+  <dialog id="live-yankees" aria-labelledby="live-yankees-title">
+    <form method="dialog"><button class="live-close" aria-label="Close Yankees scenario">×</button></form>
+    <h2 id="live-yankees-title">What if the Yankees play?</h2>
+    <p>Compare predicted pickups with and without a home game. The model applies a post-game window to the Yankee Stadium taxi zone. Changes show the model’s response to that input.</p>
+    <div id="live-yankees-controls" hidden>
+      <label>Hypothetical first pitch <select id="live-yankees-start"></select></label>
+      <label>Forecast hour <select id="live-yankees-hour"></select></label>
+      <p id="live-yankees-end"></p>
+    </div>
+    <p id="live-yankees-result" role="status"></p>
+    <svg id="live-yankees-map" viewBox="0 0 740 730" role="group" aria-label="NYC taxi zone scenario map"></svg>
+    <p>Green means more predicted pickups, orange means fewer, and gray means no change. Select a zone to compare counts.</p>
+  </dialog>
   <dialog id="live-about" aria-labelledby="live-about-title">
     <form method="dialog"><button class="live-close" aria-label="Close forecast information">×</button></form>
     <h2 id="live-about-title">About this forecast</h2>
