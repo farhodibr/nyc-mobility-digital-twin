@@ -317,9 +317,28 @@ const baseballTeam = document.querySelector("#live-baseball-team");
 const baseballStart = document.querySelector("#live-baseball-start");
 const baseballHour = document.querySelector("#live-baseball-hour");
 const baseballMap = document.querySelector("#live-baseball-map");
+const scenarioQuery = document.querySelector("#live-scenario-query");
+const scenarioPicker = document.querySelector("#live-scenario-zone");
+let scenarioAreas = [];
 let scenarioZone;
 let scenarioFeed;
 let baseballScenarios;
+
+function filterScenarioAreas() {
+  const query = normalize(scenarioQuery.value);
+  const matches = scenarioAreas.filter(({ id, label }) => id === Number(query) || normalize(label).includes(query));
+  const placeholder = new Option(matches.length ? "Choose an area" : "No matching areas", "");
+  placeholder.disabled = true;
+  scenarioPicker.replaceChildren(placeholder, ...matches.map(({ id, label }) => new Option(label, id)));
+  scenarioPicker.value = matches.some(({id}) => id === scenarioZone) ? String(scenarioZone) : "";
+}
+
+function selectScenarioArea(id) {
+  scenarioZone = Number(id);
+  scenarioQuery.value = "";
+  filterScenarioAreas();
+  updateScenarioMap();
+}
 
 function updateScenarioMap() {
   const scenario = baseballScenarios[baseballTeam.value];
@@ -344,7 +363,14 @@ function updateScenarioMap() {
   const [original, changed] = rounded(scenarioZone);
   const delta = changed - original;
   const labels = scenario ? ["Without game", "With game"] : ["Original forecast", "With changed weather"];
-  document.querySelector("#live-baseball-result").textContent = `${zoneDetails.get(scenarioZone)?.name ?? `Taxi zone ${scenarioZone}`} · ${labels[0]} ${original.toLocaleString()} · ${labels[1]} ${changed.toLocaleString()} · Change ${delta > 0 ? "+" : ""}${delta.toLocaleString()} pickups`;
+  document.querySelector("#live-scenario-place").textContent = scenarioAreas.find(({id}) => id === scenarioZone)?.label ?? `Taxi zone ${scenarioZone}`;
+  document.querySelector("#live-scenario-before-label").textContent = labels[0];
+  document.querySelector("#live-scenario-after-label").textContent = labels[1];
+  document.querySelector("#live-scenario-before").textContent = original.toLocaleString();
+  document.querySelector("#live-scenario-after").textContent = changed.toLocaleString();
+  const difference = document.querySelector("#live-scenario-delta");
+  difference.textContent = `${delta > 0 ? "+" : ""}${delta.toLocaleString()}`;
+  difference.dataset.change = delta > 0 ? "up" : delta < 0 ? "down" : "none";
   for (const path of baseballMap.querySelectorAll("path")) {
     const zone = Number(path.dataset.zone);
     const [before, after] = rounded(zone);
@@ -363,7 +389,10 @@ function openBaseballScenario() {
   baseballTeam.replaceChildren(...[...teamOptions, ...weatherOptions].map(([key, label]) => new Option(label, key)));
   const scenario = baseballScenarios[baseballTeam.value];
   baseballDialog.showModal();
-  document.querySelector("#live-baseball-controls").hidden = !baseballTeam.options.length;
+  const available = baseballTeam.options.length > 0;
+  document.querySelector("#live-baseball-controls").hidden = !available;
+  document.querySelector("#live-scenario-layout").hidden = !available;
+  document.querySelector("#live-baseball-result").hidden = available;
   baseballMap.replaceChildren();
   if (!baseballTeam.options.length) {
     document.querySelector("#live-baseball-result").textContent = "This forecast issue has no scenarios. Choose the latest forecast to try them.";
@@ -377,24 +406,35 @@ function openBaseballScenario() {
     return new Option(time.format(new Date(pitch)), pitch);
   }));
   const scoredZones = new Set(scenarioFeed.forecasts.map(row => row.location_id));
+  scenarioAreas = [...scoredZones].map(id => {
+    const area = zoneDetails.get(id);
+    return { id, label: area ? `${area.name} · ${area.borough}` : `Taxi zone ${id}` };
+  }).sort((a, b) => a.label.localeCompare(b.label));
   for (const zone of zoneDetails.values()) {
     if (!zone.path || !scoredZones.has(zone.id)) continue;
     const path = svgElement("path", { d: zone.path, role: "button", tabindex: 0, "aria-label": zone.name });
     path.dataset.zone = zone.id;
-    const select = () => { scenarioZone = zone.id; updateScenarioMap(); };
+    const select = () => selectScenarioArea(zone.id);
     path.addEventListener("click", select);
     path.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); }
     });
     baseballMap.append(path);
   }
-  updateScenarioMap();
+  selectScenarioArea(scenarioZone);
 }
 
 document.querySelector("#live-baseball-toggle").addEventListener("click", openBaseballScenario);
 baseballTeam.addEventListener("change", () => {
-  scenarioZone = baseballScenarios[baseballTeam.value]?.location_id ?? Number(zoneSelect.value);
-  updateScenarioMap();
+  selectScenarioArea(baseballScenarios[baseballTeam.value]?.location_id ?? scenarioZone);
+});
+scenarioPicker.addEventListener("change", () => selectScenarioArea(scenarioPicker.value));
+scenarioQuery.addEventListener("input", filterScenarioAreas);
+scenarioQuery.addEventListener("keydown", event => {
+  if (event.key === "Enter" && scenarioPicker.options.length === 2) {
+    event.preventDefault();
+    selectScenarioArea(scenarioPicker.options[1].value);
+  }
 });
 baseballStart.addEventListener("change", updateScenarioMap);
 baseballHour.addEventListener("change", updateScenarioMap);

@@ -59,12 +59,31 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-event-listing + .live-event-listing { margin-top:.55rem; }
 .live-event-listing span { display:block; }
 .live-context-note { font-size:.8rem; margin:.5rem 0 0; }
-.live-dashboard #live-baseball { width:min(38rem,calc(100% - 1.5rem)); max-height:90dvh; }
+.live-dashboard #live-baseball { box-sizing:border-box; width:min(72rem,calc(100% - 1.5rem)); max-width:none; max-height:92dvh; }
 #live-baseball-controls:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem .9rem; }
 #live-baseball-controls select { display:block; font:inherit; }
 #live-baseball-end { flex-basis:100%; }
-#live-baseball-result { font-weight:650; }
-#live-baseball-map { display:block; width:100%; height:clamp(12rem,43dvh,23rem); background:#e8f1ed; border-radius:.5rem; }
+.live-scenario-layout:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(16rem,1fr); align-items:start; gap:1rem; }
+.live-scenario-map-panel, .live-scenario-comparison { min-width:0; background:#f5f8f2; border:1px solid #dce5d7; border-radius:.75rem; padding:.75rem; }
+#live-baseball-map { display:block; width:100%; height:clamp(13rem,52dvh,32rem); background:#e8f1ed; border-radius:.5rem; }
+.live-scenario-legend { display:flex; flex-wrap:wrap; gap:.35rem 1rem; list-style:none; padding:0; margin:.65rem 0 0; font-size:.82rem; }
+.live-scenario-legend li::before { content:""; display:inline-block; width:.65rem; height:.65rem; border-radius:50%; margin-inline-end:.35rem; background:#aebbb5; }
+.live-scenario-legend [data-change="up"]::before { background:#087449; }
+.live-scenario-legend [data-change="down"]::before { background:#bf5826; }
+.live-scenario-comparison label { display:block; margin:.35rem 0 .2rem; font-size:.88rem; font-weight:650; }
+.live-scenario-comparison :is(input,select) { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.45rem .6rem; border:1px solid #a8bbaf; border-radius:.4rem; background:#fff; color:inherit; font:inherit; }
+.live-dashboard .live-scenario-table { margin-top:.65rem; }
+.live-scenario-table caption strong { display:block; font-size:1.1rem; }
+.live-scenario-table caption small { display:block; font-weight:400; }
+.live-dashboard .live-scenario-table :is(th,td) { padding:.65rem .35rem; font-size:.92rem; }
+.live-scenario-table td { font-weight:700; }
+#live-scenario-delta[data-change="up"] { color:#087449; }
+#live-scenario-delta[data-change="down"] { color:#a84513; }
+@media (max-width: 680px) {
+  .live-scenario-layout:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+  .live-scenario-comparison { grid-row:1; }
+  #live-baseball-map { height:clamp(12rem,36dvh,23rem); }
+}
 #live-baseball-map path { fill:#aebbb5; stroke:#f7faf5; stroke-width:1; cursor:pointer; }
 #live-baseball-map path[data-change="up"] { fill:#087449; }
 #live-baseball-map path[data-change="down"] { fill:#bf5826; }

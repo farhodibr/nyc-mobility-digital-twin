@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=15"><script src="live.js?v=14" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=16"><script src="live.js?v=15" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
 <link rel="stylesheet" href="site-polish.css?v=3"></head>
 <body data-forecast-view="live">
 <main>
@@ -84,9 +84,31 @@
       <label>Forecast hour <select id="live-baseball-hour"></select></label>
       <p id="live-baseball-end"></p>
     </div>
-    <p id="live-baseball-result" role="status"></p>
-    <svg id="live-baseball-map" viewBox="0 0 740 730" role="group" aria-label="NYC taxi zone scenario map"></svg>
-    <p>Green means more predicted pickups, orange means fewer, and gray means no change. Select a zone to compare counts.</p>
+    <p id="live-baseball-result" role="status" hidden></p>
+    <div class="live-scenario-layout" id="live-scenario-layout" hidden>
+      <div class="live-scenario-map-panel">
+        <svg id="live-baseball-map" viewBox="0 0 740 730" role="group" aria-label="NYC taxi zone scenario map"></svg>
+        <ul class="live-scenario-legend" aria-label="Map legend">
+          <li data-change="up">More pickups</li><li data-change="down">Fewer pickups</li><li data-change="none">No change</li>
+        </ul>
+      </div>
+      <div class="live-scenario-comparison">
+        <label for="live-scenario-query">Find an area</label>
+        <input type="search" id="live-scenario-query" placeholder="Try Middle Village" autocomplete="off" aria-controls="live-scenario-zone">
+        <label for="live-scenario-zone">NYC taxi zone</label>
+        <select id="live-scenario-zone"></select>
+        <div aria-live="polite">
+          <table class="live-scenario-table">
+            <caption><strong id="live-scenario-place"></strong><small>Expected pickups for the selected hour</small></caption>
+            <tbody>
+              <tr><th scope="row" id="live-scenario-before-label"></th><td id="live-scenario-before"></td></tr>
+              <tr><th scope="row" id="live-scenario-after-label"></th><td id="live-scenario-after"></td></tr>
+              <tr><th scope="row">Change in pickups</th><td id="live-scenario-delta"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </dialog>
   <dialog id="live-about" aria-labelledby="live-about-title">
     <form method="dialog"><button class="live-close" aria-label="Close forecast information">×</button></form>
