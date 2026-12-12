@@ -4,16 +4,14 @@
   button.type = "button";
   button.className = "site-theme-toggle";
   button.textContent = "Dark mode";
-  const preference = matchMedia("(prefers-color-scheme: dark)");
   function readTheme() {
     try { return localStorage.getItem("nyc-forecast-theme"); } catch { return null; }
   }
   function applyTheme(theme) {
-    root.dataset.theme = theme ?? (preference.matches ? "dark" : "light");
+    root.dataset.theme = theme === "dark" ? "dark" : "light";
     button.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
   }
   applyTheme(readTheme());
-  preference.addEventListener("change", () => applyTheme(readTheme()));
   button.addEventListener("click", () => {
     const theme = root.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("nyc-forecast-theme", theme); } catch { /* Keep the current view usable. */ }
