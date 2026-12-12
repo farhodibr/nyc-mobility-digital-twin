@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23153f38'/%3E%3Cpath d='M9 29V11h5l6 10 6-10h5v18h-5V19l-6 9-6-9v10' fill='%23d9ed9b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="forecast-focus.css?v=7"><script src="replay-core.js?v=2" defer></script><script src="app.js?v=10" defer></script>
   <link rel="stylesheet" href="assistant.css?v=4"><script src="assistant-config.js" defer></script>
-<link rel="stylesheet" href="forecast-tabs.css?v=5"><script src="forecast-tabs.js?v=5" defer></script><link rel="stylesheet" href="live.css?v=16"><script src="live.js?v=15" defer></script><script src="assistant.js?v=live2" defer></script><link rel="stylesheet" href="site-polish.css?v=3"></head>
+<link rel="stylesheet" href="forecast-tabs.css?v=5"><script src="forecast-tabs.js?v=5" defer></script><link rel="stylesheet" href="live.css?v=17"><script src="live.js?v=16" defer></script><script src="assistant.js?v=live2" defer></script><link rel="stylesheet" href="site-polish.css?v=4"></head>
 <body data-page="pickup" data-replay="september">
   <a class="skip" href="#main">Skip to replay</a>
   <aside class="sidebar">
@@ -118,7 +118,7 @@
     </main><section id="live-forecast-panel" role="tabpanel" aria-labelledby="live-view-tab" hidden>
 
 <div class="live-dashboard">
-  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
+  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the live forecast…</p></div>
     <div class="live-view-controls">
       <div class="live-zone-control">
         <label for="zone">NYC neighborhood or area</label>
@@ -188,12 +188,6 @@
   <dialog id="live-baseball" aria-labelledby="live-baseball-title">
     <form method="dialog"><button class="live-close" aria-label="Close scenario map">×</button></form>
     <h2 id="live-baseball-title">What if?</h2>
-    <div id="live-baseball-controls" hidden>
-      <label>Scenario <select id="live-baseball-team"></select></label>
-      <label id="live-baseball-pitch-label">Hypothetical first pitch <select id="live-baseball-start"></select></label>
-      <label>Forecast hour <select id="live-baseball-hour"></select></label>
-      <p id="live-baseball-end"></p>
-    </div>
     <p id="live-baseball-result" role="status" hidden></p>
     <div class="live-scenario-layout" id="live-scenario-layout" hidden>
       <div class="live-scenario-map-panel">
@@ -204,9 +198,16 @@
       </div>
       <div class="live-scenario-comparison">
         <label for="live-scenario-query">Find an area</label>
-        <input type="search" id="live-scenario-query" placeholder="Try Middle Village" autocomplete="off" aria-controls="live-scenario-zone">
+        <input type="search" id="live-scenario-query" placeholder="Try Middle Village" autocomplete="off" aria-controls="live-scenario-suggestions">
+        <div id="live-scenario-suggestions" role="group" aria-label="Matching taxi zones" hidden></div>
         <label for="live-scenario-zone">NYC taxi zone</label>
         <select id="live-scenario-zone"></select>
+        <div id="live-baseball-controls" hidden>
+          <label>Scenario <select id="live-baseball-team"></select></label>
+          <label>Forecast hour <select id="live-baseball-hour"></select></label>
+          <label id="live-baseball-pitch-label" hidden>Hypothetical first pitch <select id="live-baseball-start"></select></label>
+          <p id="live-baseball-end"></p>
+        </div>
         <div aria-live="polite">
           <table class="live-scenario-table">
             <caption><strong id="live-scenario-place"></strong><small>Expected pickups for the selected hour</small></caption>

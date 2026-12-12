@@ -60,9 +60,11 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-event-listing span { display:block; }
 .live-context-note { font-size:.8rem; margin:.5rem 0 0; }
 .live-dashboard #live-baseball { box-sizing:border-box; width:min(72rem,calc(100% - 1.5rem)); max-width:none; max-height:92dvh; }
-#live-baseball-controls:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem .9rem; }
-#live-baseball-controls select { display:block; font:inherit; }
-#live-baseball-end { flex-basis:100%; }
+#live-baseball-controls:not([hidden]) { display:grid; gap:.3rem; }
+#live-baseball-controls select { display:block; margin-top:.2rem; }
+#live-scenario-suggestions:not([hidden]) { display:grid; gap:.2rem; margin:.35rem 0 .6rem; padding:.3rem; background:#fff; border:1px solid #c8d8cc; border-radius:.5rem; }
+#live-scenario-suggestions button { min-height:2.5rem; text-align:left; background:#f1f6ef; }
+#live-scenario-suggestions button:hover { background:#e0eee2; }
 .live-scenario-layout:not([hidden]) { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(16rem,1fr); align-items:start; gap:1rem; }
 .live-scenario-map-panel, .live-scenario-comparison { min-width:0; background:#f5f8f2; border:1px solid #dce5d7; border-radius:.75rem; padding:.75rem; }
 #live-baseball-map { display:block; width:100%; height:clamp(13rem,52dvh,32rem); background:#e8f1ed; border-radius:.5rem; }

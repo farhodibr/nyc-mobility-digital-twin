@@ -319,6 +319,7 @@ const baseballHour = document.querySelector("#live-baseball-hour");
 const baseballMap = document.querySelector("#live-baseball-map");
 const scenarioQuery = document.querySelector("#live-scenario-query");
 const scenarioPicker = document.querySelector("#live-scenario-zone");
+const scenarioSuggestions = document.querySelector("#live-scenario-suggestions");
 let scenarioAreas = [];
 let scenarioZone;
 let scenarioFeed;
@@ -331,6 +332,20 @@ function filterScenarioAreas() {
   placeholder.disabled = true;
   scenarioPicker.replaceChildren(placeholder, ...matches.map(({ id, label }) => new Option(label, id)));
   scenarioPicker.value = matches.some(({id}) => id === scenarioZone) ? String(scenarioZone) : "";
+  scenarioSuggestions.hidden = !query;
+  scenarioSuggestions.replaceChildren();
+  if (!query) return;
+  for (const { id, label } of matches.slice(0, 6)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      selectScenarioArea(id);
+      scenarioPicker.focus();
+    });
+    scenarioSuggestions.append(button);
+  }
+  if (!matches.length) scenarioSuggestions.textContent = "No matching taxi zones.";
 }
 
 function selectScenarioArea(id) {
@@ -354,10 +369,12 @@ function updateScenarioMap() {
     const stadium = scenario.hours.find(row => Date.parse(row.target_hour_utc) === target);
     comparison.set(scenario.location_id, [stadium.without_game, afterGame ? stadium.post_game : stadium.without_game]);
     detail.textContent = `Estimated game end ${time.format(new Date(end))} · One-hour post-game window`;
-  } else {
+  } else if (baseballTeam.value) {
     const field = `weather_pickups_${baseballTeam.value}`;
     for (const row of rows) comparison.set(row.location_id, [row.pickup_count, row[field]]);
     detail.textContent = "This scenario changes weather inputs while keeping the scheduled events and other inputs from the original forecast.";
+  } else {
+    detail.textContent = "Choose a scenario to compare expected pickups.";
   }
   const rounded = zone => (comparison.get(zone) ?? []).map(Math.round);
   const [original, changed] = rounded(scenarioZone);
@@ -367,9 +384,9 @@ function updateScenarioMap() {
   document.querySelector("#live-scenario-before-label").textContent = labels[0];
   document.querySelector("#live-scenario-after-label").textContent = labels[1];
   document.querySelector("#live-scenario-before").textContent = original.toLocaleString();
-  document.querySelector("#live-scenario-after").textContent = changed.toLocaleString();
+  document.querySelector("#live-scenario-after").textContent = baseballTeam.value ? changed.toLocaleString() : "—";
   const difference = document.querySelector("#live-scenario-delta");
-  difference.textContent = `${delta > 0 ? "+" : ""}${delta.toLocaleString()}`;
+  difference.textContent = baseballTeam.value ? `${delta > 0 ? "+" : ""}${delta.toLocaleString()}` : "—";
   difference.dataset.change = delta > 0 ? "up" : delta < 0 ? "down" : "none";
   for (const path of baseballMap.querySelectorAll("path")) {
     const zone = Number(path.dataset.zone);
@@ -386,19 +403,19 @@ function openBaseballScenario() {
   const teamOptions = [["yankees", "Yankees · Yankee Stadium"], ["mets", "Mets · Citi Field"]]
     .filter(([key]) => baseballScenarios[key]);
   const weatherOptions = Object.entries(scenarioFeed?.weather_presets ?? {});
-  baseballTeam.replaceChildren(...[...teamOptions, ...weatherOptions].map(([key, label]) => new Option(label, key)));
-  const scenario = baseballScenarios[baseballTeam.value];
+  const options = [...teamOptions, ...weatherOptions].map(([key, label]) => new Option(label, key));
+  baseballTeam.replaceChildren(new Option("Choose scenario", ""), ...options);
   baseballDialog.showModal();
-  const available = baseballTeam.options.length > 0;
+  const available = options.length > 0;
   document.querySelector("#live-baseball-controls").hidden = !available;
   document.querySelector("#live-scenario-layout").hidden = !available;
   document.querySelector("#live-baseball-result").hidden = available;
   baseballMap.replaceChildren();
-  if (!baseballTeam.options.length) {
+  if (!available) {
     document.querySelector("#live-baseball-result").textContent = "This forecast issue has no scenarios. Choose the latest forecast to try them.";
     return;
   }
-  scenarioZone = scenario?.location_id ?? Number(zoneSelect.value);
+  scenarioZone = Number(zoneSelect.value);
   const hours = [...new Set(scenarioFeed.forecasts.map(row => Date.parse(row.target_hour_utc)))].sort((a, b) => a - b);
   baseballHour.replaceChildren(...hours.map(hour => new Option(time.format(new Date(hour)), hour)));
   baseballStart.replaceChildren(...hours.map(hour => {
@@ -431,9 +448,9 @@ baseballTeam.addEventListener("change", () => {
 scenarioPicker.addEventListener("change", () => selectScenarioArea(scenarioPicker.value));
 scenarioQuery.addEventListener("input", filterScenarioAreas);
 scenarioQuery.addEventListener("keydown", event => {
-  if (event.key === "Enter" && scenarioPicker.options.length === 2) {
+  if (event.key === "Enter" && !scenarioSuggestions.hidden && scenarioSuggestions.firstElementChild) {
     event.preventDefault();
-    selectScenarioArea(scenarioPicker.options[1].value);
+    scenarioSuggestions.firstElementChild.click();
   }
 });
 baseballStart.addEventListener("change", updateScenarioMap);
