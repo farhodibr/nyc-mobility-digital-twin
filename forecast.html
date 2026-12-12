@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#153f38">
   <title>Uber and Lyft rides | NYC Forecast</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23153f38'/%3E%3Cpath d='M9 29V11h5l6 10 6-10h5v18h-5V19l-6 9-6-9v10' fill='%23d9ed9b'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="forecast-focus.css?v=7"><script src="replay-core.js?v=2" defer></script><script src="app.js?v=10" defer></script>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="forecast-focus.css?v=7"><script src="replay-core.js?v=2" defer></script><script src="app.js?v=11" defer></script>
   <link rel="stylesheet" href="assistant.css?v=4"><script src="assistant-config.js" defer></script>
-<link rel="stylesheet" href="forecast-tabs.css?v=5"><script src="forecast-tabs.js?v=5" defer></script><link rel="stylesheet" href="live.css?v=18"><script src="live.js?v=16" defer></script><script src="assistant.js?v=live2" defer></script><link rel="stylesheet" href="site-polish.css?v=4"></head>
+<link rel="stylesheet" href="forecast-tabs.css?v=5"><script src="forecast-tabs.js?v=5" defer></script><link rel="stylesheet" href="live.css?v=19"><script src="live.js?v=17" defer></script><script src="assistant.js?v=live2" defer></script><link rel="stylesheet" href="site-polish.css?v=5"><script src="site-interactions.js?v=1" defer></script></head>
 <body data-page="pickup" data-replay="september">
   <a class="skip" href="#main">Skip to replay</a>
   <aside class="sidebar">
@@ -136,6 +136,10 @@
         <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
         <small id="live-history-status" role="status" class="sr-only"></small>
       </div>
+      <div class="live-toolbar-actions" role="group" aria-label="Forecast tools">
+        <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
+        <button type="button" class="live-context-button" id="live-baseball-toggle" aria-haspopup="dialog">What if?</button>
+      </div>
     </div>
   </header>
   <div class="live-standalone-actions">
@@ -146,10 +150,6 @@
     <button type="button" data-live-panel="map" aria-pressed="true">Map</button>
     <button type="button" data-live-panel="chart" aria-pressed="false">Chart</button>
     <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
-  </div>
-  <div class="live-toolbar-actions" role="group" aria-label="Forecast tools">
-    <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
-    <button type="button" class="live-context-button" id="live-baseball-toggle" aria-haspopup="dialog">What if?</button>
   </div>
   </div>
   <div class="live-grid" data-active-panel="map">

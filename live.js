@@ -53,9 +53,13 @@ function renderChart(rows) {
   rows.forEach((row, i) => {
     const label = hourTime.format(new Date(row.target_hour_utc));
     chart.append(svgElement("text", { x: x(i), y: 344, "text-anchor": "middle" }, label));
-    const point = svgElement("circle", { cx: x(i), cy: y(values[i]), r: 4 });
-    point.append(svgElement("title", {}, `${label}: ${tickFormat(values[i])}`));
+    const pickups = `Expected pickups: ${Math.round(row.pickup_count).toLocaleString()}`;
+    const selected = metric === "pickup_count" ? "" : ` · ${metricLabel}: ${tickFormat(values[i])}`;
+    const summary = `${time.format(new Date(row.target_hour_utc))} · ${pickups}${selected}`;
+    const point = svgElement("circle", { cx: x(i), cy: y(values[i]), r: 4, "aria-hidden": "true" });
     chart.append(point);
+    chart.append(svgElement("rect", { x: x(i) - 22, y: 12, width: 44, height: 310,
+      fill: "transparent", tabindex: 0, "aria-label": summary, "data-pickup-popup": summary }));
   });
 }
 

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=18"><script src="live.js?v=16" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
-<link rel="stylesheet" href="site-polish.css?v=4"></head>
+<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=19"><script src="live.js?v=17" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+<link rel="stylesheet" href="site-polish.css?v=5"><script src="site-interactions.js?v=1" defer></script></head>
 <body data-forecast-view="live">
 <main>
 <nav class="topbar-right" aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
@@ -26,6 +26,10 @@
         <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
         <small id="live-history-status" role="status" class="sr-only"></small>
       </div>
+      <div class="live-toolbar-actions" role="group" aria-label="Forecast tools">
+        <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
+        <button type="button" class="live-context-button" id="live-baseball-toggle" aria-haspopup="dialog">What if?</button>
+      </div>
     </div>
   </header>
   <div class="live-standalone-actions">
@@ -36,10 +40,6 @@
     <button type="button" data-live-panel="map" aria-pressed="true">Map</button>
     <button type="button" data-live-panel="chart" aria-pressed="false">Chart</button>
     <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
-  </div>
-  <div class="live-toolbar-actions" role="group" aria-label="Forecast tools">
-    <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
-    <button type="button" class="live-context-button" id="live-baseball-toggle" aria-haspopup="dialog">What if?</button>
   </div>
   </div>
   <div class="live-grid" data-active-panel="map">

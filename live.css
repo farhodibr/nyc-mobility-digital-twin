@@ -54,6 +54,14 @@ body > main:has(> .live-dashboard) { max-width: 88rem; margin: auto; padding: cl
 .live-display-bar { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.45rem; margin-bottom:.55rem; }
 .live-display-bar .live-panel-picker { margin:0; flex:1 1 13rem; }
 .live-toolbar-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.45rem; margin-inline-start:auto; }
+.live-view-controls { flex:1 1 100%; align-items:end; }
+.live-zone-control { flex:1 1 16rem; }
+.live-issue-control { flex:0 1 12rem; }
+.live-issue-control select { width:100%; }
+.live-view-controls .live-toolbar-actions .live-context-button { min-height:2.85rem; }
+.live-display-bar:empty { display:none; }
+#live-chart [data-pickup-popup] { cursor:crosshair; }
+#live-chart [data-pickup-popup]:focus-visible { outline:none; stroke:#608e7b; stroke-dasharray:4 4; }
 .live-dashboard .live-toolbar-actions .live-context-button { min-height:2.75rem; padding:.45rem .85rem; border-radius:.7rem; font-weight:650; }
 .live-dashboard #live-context-toggle { background:#e7f0e9; border-color:#a9c3b2; }
 .live-dashboard #live-context-toggle[aria-pressed="true"], .live-dashboard #live-baseball-toggle { background:#153f38; border-color:#153f38; color:#fff; }
