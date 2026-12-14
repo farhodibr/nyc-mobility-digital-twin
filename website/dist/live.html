@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=12"><script src="live.js?v=10" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
+<title>Forecasting Uber and Lyft Pickups, Wait Times, and Base Fares in NYC</title><link rel="stylesheet" href="assistant.css"><link rel="stylesheet" href="live.css?v=19"><script src="live.js?v=17" defer></script><script src="assistant-config.js" defer></script><script src="assistant.js?v=live2" defer></script>
 </head>
 <body data-forecast-view="live">
 <main>
 <nav class="topbar-right" aria-label="Forecast pages"><a href="./">Home</a> · <a href="forecast.html#historical-replay">Historical replay</a></nav>
 <div class="live-dashboard">
-  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the latest forecast…</p></div>
+  <header class="live-heading"><div><h1>Uber and Lyft rides</h1><p id="status" role="status">Loading the live forecast…</p></div>
     <div class="live-view-controls">
       <div class="live-zone-control">
-        <label for="zone">Taxi zone</label>
+        <label for="zone">NYC neighborhood or area</label>
         <div class="live-zone-row"><select id="zone" disabled></select>
           <button id="live-zone-search-toggle" type="button" hidden aria-expanded="false" aria-controls="live-zone-search">Search</button>
         </div>
@@ -26,6 +26,10 @@
         <select id="live-issue" aria-describedby="live-history-status"><option value="">Latest forecast</option></select>
         <small id="live-history-status" role="status" class="sr-only"></small>
       </div>
+      <div class="live-toolbar-actions" role="group" aria-label="Forecast tools">
+        <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
+        <button type="button" class="live-context-button" id="live-baseball-toggle" aria-haspopup="dialog">What if?</button>
+      </div>
     </div>
   </header>
   <div class="live-standalone-actions">
@@ -33,15 +37,15 @@
   </div>
   <div class="live-display-bar">
   <div class="live-panel-picker" role="group" aria-label="Forecast display">
-    <button type="button" data-live-panel="map" aria-pressed="false">Map</button>
-    <button type="button" data-live-panel="chart" aria-pressed="true">Chart</button>
+    <button type="button" data-live-panel="map" aria-pressed="true">Map</button>
+    <button type="button" data-live-panel="chart" aria-pressed="false">Chart</button>
     <button type="button" data-live-panel="table" aria-pressed="false">Table</button>
   </div>
-  <button type="button" class="live-context-button" id="live-context-toggle" aria-pressed="false" aria-controls="live-context-table">Weather &amp; events</button>
   </div>
-  <div class="live-grid" data-active-panel="chart">
+  <div class="live-grid" data-active-panel="map">
     <article class="live-card" data-panel-content="map">
       <h2>Where in NYC?</h2>
+      <p class="live-map-guide">Select a neighborhood or area on the map or from the list above to see its forecast.</p>
       <svg id="live-map" viewBox="0 0 740 730" role="group" aria-label="Taxi zone map shaded by first-hour pickup forecasts"></svg>
       <p class="live-legend">First-hour pickups <span>Fewer <i></i> More</span></p>
       <p id="live-zone-name" class="live-zone-name" aria-live="polite"></p>
@@ -73,6 +77,42 @@
       </div>
     </article>
   </div>
+  <dialog id="live-baseball" aria-labelledby="live-baseball-title">
+    <form method="dialog"><button class="live-close" aria-label="Close scenario map">×</button></form>
+    <h2 id="live-baseball-title">What if?</h2>
+    <p id="live-baseball-result" role="status" hidden></p>
+    <div class="live-scenario-layout" id="live-scenario-layout" hidden>
+      <div class="live-scenario-map-panel">
+        <svg id="live-baseball-map" viewBox="0 0 740 730" role="group" aria-label="NYC taxi zone scenario map"></svg>
+        <ul class="live-scenario-legend" aria-label="Map legend">
+          <li data-change="up">More pickups</li><li data-change="down">Fewer pickups</li><li data-change="none">No change</li>
+        </ul>
+      </div>
+      <div class="live-scenario-comparison">
+        <label for="live-scenario-query">Find an area</label>
+        <input type="search" id="live-scenario-query" placeholder="Try Middle Village" autocomplete="off" aria-controls="live-scenario-suggestions">
+        <div id="live-scenario-suggestions" role="group" aria-label="Matching taxi zones" hidden></div>
+        <label for="live-scenario-zone">NYC taxi zone</label>
+        <select id="live-scenario-zone"></select>
+        <div id="live-baseball-controls" hidden>
+          <label>Scenario <select id="live-baseball-team"></select></label>
+          <label>Forecast hour <select id="live-baseball-hour"></select></label>
+          <label id="live-baseball-pitch-label" hidden>Hypothetical first pitch <select id="live-baseball-start"></select></label>
+          <p id="live-baseball-end"></p>
+        </div>
+        <div aria-live="polite">
+          <table class="live-scenario-table">
+            <caption><strong id="live-scenario-place"></strong><small>Expected pickups for the selected hour</small></caption>
+            <tbody>
+              <tr><th scope="row" id="live-scenario-before-label"></th><td id="live-scenario-before"></td></tr>
+              <tr><th scope="row" id="live-scenario-after-label"></th><td id="live-scenario-after"></td></tr>
+              <tr><th scope="row">Change in pickups</th><td id="live-scenario-delta"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="live-about" aria-labelledby="live-about-title">
     <form method="dialog"><button class="live-close" aria-label="Close forecast information">×</button></form>
     <h2 id="live-about-title">About this forecast</h2>

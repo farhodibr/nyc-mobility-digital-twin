@@ -11,7 +11,8 @@ sys.path.insert(0, "/Workspace/Users/farhodibr@gmail.com/NYC Mobility Digital Tw
 from publish_website_forecast import github
 
 SOURCE = Path("/Volumes/workspace/nyc_mobility_digital_twin/forecast_artifacts/website_source")
-POLISH = '<link rel="stylesheet" href="site-polish.css?v=3">'
+POLISH = ('<link rel="stylesheet" href="site-polish.css?v=6">'
+          '<script src="site-interactions.js?v=2" defer></script>')
 CREDIT = '''<footer class="site-capstone-credit" aria-label="Capstone project credits">
   <div><strong>CUNY School of Professional Studies</strong><span>MS in Data Science Capstone Project</span></div>
   <div><strong>Farhod Ibragimov</strong><span>Project author</span></div>
@@ -62,7 +63,7 @@ def integrate(index, live):
     content = re.sub(r"<nav\b.*?</nav>", "", live_body.group(1), count=1, flags=re.S)
     panel = ('<section id="live-forecast-panel" role="tabpanel" aria-labelledby="live-view-tab" hidden>'
              + content + '</section>')
-    live_assets = ('<link rel="stylesheet" href="live.css?v=12"><script src="live.js?v=10" defer></script>'
+    live_assets = ('<link rel="stylesheet" href="live.css?v=19"><script src="live.js?v=17" defer></script>'
                    '<script src="assistant.js?v=live2" defer></script>')
     if 'id="forecast-tabs"' in index:
         updated, count = re.subn(r'<section id="live-forecast-panel"[^>]*>.*?</section>',
@@ -91,6 +92,8 @@ def apply_site_polish(html):
     if "</head>" not in html:
         return html
     html = re.sub(r'<link\b[^>]*href="site-polish\.css(?:\?[^"]*)?"[^>]*>', "", html)
+    html = re.sub(r'<script src="site-interactions\.js(?:\?[^"]*)?" defer></script>', "", html)
+    html = re.sub(r'(?<=src=")app\.js(?:\?[^"]*)?', 'app.js?v=11', html)
     html = html.replace("</head>", POLISH + "</head>", 1)
     html = re.sub(r'<footer class="(?:site-)?capstone-credit"[^>]*>.*?</footer>', "", html, flags=re.S)
     if "</body>" in html:
@@ -112,7 +115,7 @@ if "dbutils" in globals():
                           "live.html", "live-zones.json", "landing.css", "landing-map.svg", "assistant.js")}
     files["forecast.html"] = integrate(html, files["live.html"])
     files["index.html"] = (SOURCE / "landing.html").read_text(encoding="utf-8")
-    for name in ("site-polish.css", "subway-research.html", "subway-research.css", "subway-research.js", "september.html"):
+    for name in ("site-polish.css", "site-interactions.js", "app.js", "subway-research.html", "subway-research.css", "subway-research.js", "september.html"):
         files[name] = (SOURCE / name).read_text(encoding="utf-8")
     for name in ("driver.html", "driver.css", "driver.js", "driver.webmanifest", "driver-sw.js"):
         files[name] = (SOURCE / name).read_text(encoding="utf-8")

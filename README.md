@@ -14,7 +14,7 @@ This is my CUNY SPS MS in Data Science capstone project. I built an hourly forec
 
 ## Explore the project
 
-The live dashboard shows six hours of pickup, wait, and fare forecasts. The driver page lets you compare expected pickup activity across taxi zones, and the page can be converted into the phone app. The historical replay reveals recorded outcomes as its clock advances.
+The live dashboard shows six hours of pickup, wait, and fare forecasts, with weather and event details and an interactive What if? map for weather and Yankees or Mets home-game scenarios. The driver page uses your location or a selected taxi zone to show pickup forecasts, compare busy areas, and open directions. The historical replay reveals recorded outcomes as its clock advances.
 
 - [Forecast dashboard and historical replay](https://farhodibr.github.io/nyc-mobility-digital-twin/forecast.html)
 - [Driver’s page](https://farhodibr.github.io/nyc-mobility-digital-twin/driver.html)

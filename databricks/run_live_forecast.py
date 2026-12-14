@@ -9,6 +9,7 @@ from pathlib import Path
 import holidays
 import numpy as np
 import pandas as pd
+import xgboost as xgb
 
 WORKSPACE = "/Workspace/Users/farhodibr@gmail.com/NYC Mobility Digital Twin"
 sys.path.insert(0, WORKSPACE)
@@ -23,6 +24,60 @@ UNOFFICIAL_HOLIDAYS = {(1, 1), (3, 17), (10, 31), (12, 31)}
 SEASONAL = ["mstl_daily", "mstl_weekly"]
 WEBSITE_WEATHER = ["forecast_temperature_f", "forecast_rain_in", "forecast_snowfall_in",
                    "forecast_wind_speed_mph"]
+
+WEATHER_PRESETS = {
+    "dry": "Dry · no rain or snow",
+    "rain": "Rain · 0.25 in per hour",
+    "warmer": "Warmer · +10°F",
+    "cooler": "Cooler · −10°F",
+    "windy": "Windy · 25 mph",
+}
+
+
+def pickup_scenario_scorer(rows, bundle=BUNDLE):
+    spec = json.loads((bundle / "manifest.json").read_text())["models"]["pickup_count"]
+    model = xgb.Booster(params={"device": "cpu", "nthread": 4}, model_file=bundle / spec["file"])
+    frame = rows[spec["feature_names"]].copy()
+    for column, levels in spec["categories"].items():
+        frame[column] = pd.Categorical(frame[column], categories=levels)
+    def predict(**overrides):
+        inputs = frame.assign(**overrides)
+        values = model.predict(xgb.DMatrix(inputs, enable_categorical=True))
+        if not np.isfinite(values).all():
+            raise ValueError("Non-finite pickup scenario prediction")
+        return np.maximum(values, 0)
+    return predict
+
+
+def weather_scenario_scores(features):
+    predict = pickup_scenario_scorer(features)
+    def precipitation(amount):
+        return predict(forecast_precipitation_in=amount, forecast_rain_in=amount,
+                       forecast_snowfall_in=0.0, precipitation_forecast_available=True,
+                       rain_forecast_available=True, snowfall_forecast_available=True)
+    temperature = features["forecast_temperature_f"]
+    keys = ["location_id", "target_hour_utc"]
+    return features[keys].assign(
+        weather_pickups_dry=precipitation(0.0),
+        weather_pickups_rain=precipitation(0.25),
+        weather_pickups_warmer=predict(forecast_temperature_f=temperature + 10),
+        weather_pickups_cooler=predict(forecast_temperature_f=temperature - 10),
+        weather_pickups_windy=predict(forecast_wind_speed_mph=25.0, wind_forecast_available=True),
+    )
+
+
+def baseball_scenario(features, forecasts, stadium, bundle=BUNDLE):
+    """Score both states of the venue-zone post-game flag for each target hour."""
+    rows = features.loc[features["location_id"].eq(stadium)].sort_values("target_hour_utc")
+    predict = pickup_scenario_scorer(rows, bundle)
+    off = predict(is_post_game_demand=False)
+    on = predict(is_post_game_demand=True)
+    live = forecasts.loc[forecasts["location_id"].eq(stadium)].sort_values("target_hour_utc")["pickup_count"]
+    np.testing.assert_allclose(np.where(rows["is_post_game_demand"], on, off), live, rtol=1e-6)
+    return {"location_id": stadium, "runtime_minutes": 160, "hours": [
+        {"target_hour_utc": target.isoformat(), "without_game": float(a), "post_game": float(b)}
+        for target, a, b in zip(rows["target_hour_utc"], off, on)
+    ]}
 
 
 def website_events(mapped, games, first_hour, last_hour):
@@ -138,10 +193,17 @@ def main():
     keys = ["location_id", "target_hour_utc"]
     website_rows = forecasts[website_fields].merge(features[keys + WEBSITE_WEATHER], on=keys,
                                                    how="left", validate="one_to_one")
+    weather_scores = weather_scenario_scores(features)
+    website_rows = website_rows.merge(weather_scores, on=keys, how="left", validate="one_to_one")
     website_feed = {
         "forecast_origin_utc": origin.isoformat(), "issued_at_utc": issued_at.isoformat(),
         "zones": 262, "horizons": 6,
         "forecasts": json.loads(website_rows.to_json(orient="records", date_format="iso")),
+        "weather_presets": WEATHER_PRESETS,
+        "baseball_scenarios": {
+            "yankees": baseball_scenario(features, forecasts, 247),
+            "mets": baseball_scenario(features, forecasts, 93),
+        },
         "events": website_events(mapped, games, forecasts["target_hour_utc"].min(),
                                  forecasts["target_hour_utc"].max()),
     }

@@ -87,6 +87,16 @@
       data.forEach((row,i)=>{if(row[key]===null)return;const dot=element('circle',{cx:x(i),cy:y(row[key]),r:key==='actual'?4.3:3.3,fill:color,stroke:'#fff','stroke-width':'1.5'});dot.append(element('title',{},`${shortTime(row.target)} · ${key==='reference'?'Same hour last week':key==='actual'?'Actual pickups':'Selected forecast'}: ${row[key]}`));svg.append(dot);});
     }
     if(state.showBenchmark)series('reference','chart-baseline','#64755d');series('prediction','chart-model','#265c91');series('actual','chart-actual','#a5461a');
+    data.forEach((row,i)=>{
+      const counts=[hourRange(row.target)];
+      if(row.prediction!==null)counts.push(`Expected pickups: ${int(Math.round(row.prediction))}`);
+      if(row.actual!==null)counts.push(`Actual pickups: ${int(row.actual)}`);
+      if(state.showBenchmark && row.reference!==null)counts.push(`Last week: ${int(row.reference)}`);
+      const label=counts.join(' · ');
+      const hitWidth=(right-left)/5;
+      svg.append(element('rect',{x:x(i)-hitWidth/2,y:upper,width:hitWidth,height:bottom-upper,
+        fill:'transparent',tabindex:0,'aria-label':label,'data-pickup-popup':label}));
+    });
     svg.setAttribute('aria-label',`Six-hour view for ${zone().name}. ${state.showBenchmark?'Weekly benchmark: '+data.map(r=>r.reference).join(', ')+'.':''} XGBoost forecasts: ${data.map(r=>r.prediction===null?'not generated':r.prediction.toFixed(1)).join(', ')}. ${data.filter(r=>r.actual!==null).length} actual hours revealed.`);
   }
   function renderHistory(){
@@ -104,6 +114,12 @@
       svg.append(element('text',{x:left-12,y:y(value)+4,'text-anchor':'end',class:'chart-tick'},int(Math.round(value))));
     }
     svg.append(element('polyline',{points:values.map((v,i)=>`${x(i)},${y(v)}`).join(' '),fill:'none',stroke:'#285e4c','stroke-width':2.5}));
+    values.forEach((value,i)=>{
+      const label=`${hourRange(last-23+i)} · Actual pickups: ${int(value)}`;
+      svg.append(element('circle',{cx:x(i),cy:y(value),r:2.5,class:'history-dot','aria-hidden':'true'}),
+        element('rect',{x:x(i)-(right-left)/46,y:24,width:(right-left)/23,height:154,fill:'transparent',
+          tabindex:0,'aria-label':label,'data-pickup-popup':label}));
+    });
     for(const i of [0,6,12,18,23])svg.append(element('text',{x:x(i),y:205,'text-anchor':'middle',class:'chart-tick'},shortTime(last-23+i)));
     $('history-note').textContent=`${zone().name} · Latest count: ${int(values[23])} pickups for ${hourRange(last)}. Each count is released two hours after its hour ends.`;
     svg.setAttribute('aria-label',`Available history for ${zone().name}: ${values.join(', ')} pickups. Last hour ${hourRange(last)}.`);
