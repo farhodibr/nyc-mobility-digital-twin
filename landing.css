@@ -36,3 +36,10 @@ article p { color:var(--muted); font-size:.88rem; line-height:1.4; }
   .option-grid article { padding:.65rem; }
   .option-grid article p { font-size:.82rem; }
 }
+
+.paper-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#papers-title { font-size:1.35rem; margin-bottom:.4rem; }
+.paper-grid article { padding:.6rem .8rem; }
+.paper-grid h3 { font-size:.93rem; font-weight:600; }
+.paper-links { display:flex; flex-wrap:wrap; gap:.4rem 1rem; color:var(--muted); font-size:.84rem; text-underline-offset:.2em; }
+@media(max-width:670px) { .paper-grid { grid-template-columns:1fr; } }

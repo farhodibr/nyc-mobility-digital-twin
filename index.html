@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore hourly Uber and Lyft pickup, wait, and base fare forecasts across New York City taxi zones.">
   <title>Uber and Lyft rides | NYC Forecast</title>
-  <link rel="stylesheet" href="landing.css?v=2">
+  <link rel="stylesheet" href="landing.css?v=4">
   
   <script>
     if (["#live-forecast", "#historical-replay", "#main"].includes(location.hash)) {
@@ -16,7 +16,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="./">NYC Uber &amp; Lyft Forecasts</a>
-    <nav aria-label="Main navigation"><a href="driver.html">Driver app</a><a href="forecast.html#live-forecast">Live forecast</a><a href="forecast.html#historical-replay">Historical replay</a><a href="subway-research.html">Subway research</a></nav>
+    <nav aria-label="Main navigation"><a href="driver.html">Driver app</a><a href="forecast.html#live-forecast">Live forecast</a><a href="forecast.html#historical-replay">Historical replay</a><a href="subway-research.html">Subway research</a><a href="#papers">Working papers</a></nav>
   </header>
   <main>
     <section class="hero" aria-labelledby="page-title">
@@ -35,6 +35,25 @@
         <article><h3><a href="forecast.html?view=history#live-forecast">Previous forecasts <span aria-hidden="true">↗</span></a></h3><p>Open a recently issued forecast to see what the models predicted at that time.</p></article>
         <article><h3><a href="forecast.html#historical-replay">Historical replay <span aria-hidden="true">↗</span></a></h3><p>Step through a past forecast and compare predicted pickups with recorded trips as the replay clock advances.</p></article>
         <article><h3><a href="subway-research.html">Subway research <span aria-hidden="true">↗</span></a></h3><p>Follow an L train disruption and see how we estimated changes in nearby Uber and Lyft pickups.</p></article>
+      </div>
+    </section>
+    <section class="options" id="papers" aria-labelledby="papers-title">
+      <h2 id="papers-title">Working papers</h2>
+      <div class="option-grid paper-grid">
+        <article>
+          <h3>Forecasting Uber and Lyft pickups one to six hours ahead</h3>
+          <div class="paper-links">
+            <a href="papers/forecasting-thesis.html" aria-label="Read online — Forecasting Uber and Lyft Pickups in New York City, One to Six Hours Ahead">Read online ↗</a>
+            <a href="papers/forecasting-thesis.pdf" download aria-label="Download PDF — Forecasting Uber and Lyft Pickups in New York City, One to Six Hours Ahead">Download PDF ↓</a>
+          </div>
+        </article>
+        <article>
+          <h3>How subway disruptions affect nearby pickups</h3>
+          <div class="paper-links">
+            <a href="papers/subway-thesis.html" aria-label="Read online — What Happens to Uber and Lyft Pickups When the Subway Stops? Evidence from New York City">Read online ↗</a>
+            <a href="papers/subway-thesis.pdf" download aria-label="Download PDF — What Happens to Uber and Lyft Pickups When the Subway Stops? Evidence from New York City">Download PDF ↓</a>
+          </div>
+        </article>
       </div>
     </section>
   </main>
